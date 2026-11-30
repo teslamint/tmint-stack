@@ -2,6 +2,19 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-01
+
+A model check of the sections merged in 0.2.0 found two runs with no defined end. The text now ends both.
+
+### Added
+
+- `fv/style/`: an everystate model of the working-style sections, with 16 configs (7 mutants).
+
+### Fixed
+
+- With only one model available, a review now runs as a named self-check. Before, the "different model" rule left no way to review.
+- A required check that still fails after two fix rounds now stops the run as BLOCKED. Before, the push, check, fix loop had no bound.
+
 ## [0.2.0] - 2026-12-01
 
 The router absorbs the `teslamint-mode` skill, so one skill holds both the order of work and the user's working style.
@@ -87,6 +100,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.2.1]: https://github.com/teslamint/tmint-stack/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/teslamint/tmint-stack/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/teslamint/tmint-stack/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/teslamint/tmint-stack/compare/v0.1.3...v0.1.4
