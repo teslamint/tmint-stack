@@ -2,6 +2,20 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.5] - 2026-11-30
+
+No change to the skill text. This release adds checks that keep the skill and its models in step.
+
+### Added
+
+- `fv/`: the everystate (TLA+) models that drove the 0.1.4 fixes, with `fv/check.sh` and expected exit codes for all 98 configs.
+- `fv/citations.py` and `fv/citations.lock`: fail when a skill line that a model cites changes, moves, or goes blank.
+- CI job `model-check`, which runs both checks on every push.
+
+### Fixed
+
+- Five model comments quoted skill text that differs from the cited line. They now quote the line exactly.
+
 ## [0.1.4] - 2026-11-30
 
 Every agent path through the skill now reaches a defined end. A TLA+ model check with everystate found deadlocks, endless loops, and contradictory instructions in the text. The fixes below remove them, and the same models pass against the new text.
@@ -59,6 +73,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.1.5]: https://github.com/teslamint/tmint-stack/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/teslamint/tmint-stack/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/teslamint/tmint-stack/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/teslamint/tmint-stack/releases/tag/v0.1.2
