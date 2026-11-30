@@ -1,4 +1,4 @@
-SKILL.md:14	fac1084b5e33a673	1. **Restate the goal.** In your first message, say in your own words 
+SKILL.md:14	fac1084b5e33a673	1. **Restate the goal.** In your first message, say in your own words
 SKILL.md:15	6bf704cde159f239	2. **Pick the tier.** Hand the task to compound-loop `release-loop` wh
 SKILL.md:16	35d98b23c7157cb1	3. **Pick the playbook.** Use the first row that matches. Read the pla
 SKILL.md:18	e788a49bac21c1b9	| Task | Playbook |
@@ -11,11 +11,19 @@ SKILL.md:24	0ebb565c7fc3dbec	| New or changed behavior | `playbooks/feature.md` 
 SKILL.md:25	004a81ba3687450d	| Break a finished change or a design before merge | `playbooks/interr
 SKILL.md:26	2ac379e0b9cf5ea4	| Anything else | `playbooks/feature.md` |
 SKILL.md:28	86f0ba3466ce4e3e	Wrap the chosen playbook in `playbooks/autonomous-run.md` when the use
-SKILL.md:30	63f725b52a38bac0	5. **Report.** Lead with the verdict: done, inconclusive, BLOCKED, or 
-SKILL.md:34	5920b70d9deb8afb	Run it after you understand the problem, not instead of understanding 
+SKILL.md:30	63f725b52a38bac0	5. **Report.** Lead with the verdict: done, inconclusive, BLOCKED, or
+SKILL.md:34	5920b70d9deb8afb	Run it after you understand the problem, not instead of understanding
 SKILL.md:48	8b3c316aaadc9f28	- Give each subagent one slice with its own write paths. Two slices th
-SKILL.md:49	d46c650c671088a5	- Read every returned diff yourself. Rerun the check from your brief, 
+SKILL.md:49	d46c650c671088a5	- Read every returned diff yourself. Rerun the check from your brief,
 SKILL.md:50	6cf65c3dd6cfcebe	- A retry goes to a fresh subagent with the original brief, the new in
+SKILL.md:51	05f8c0e0f9fbbfb7	- Model choice follows `<model_routing>` in `~/.claude/CLAUDE.md`. Bul
+SKILL.md:52	b3829d9675e6ad64	- For substantial implementation or review, delegate to an available C
+SKILL.md:57	932b487ab33b5f7f	- Do reversible in-scope work without asking. Ask only when the global
+SKILL.md:58	e716ad24110d8e36	- For requested code work, continue after the playbook's commit step:
+SKILL.md:59	7b309c6cd652bd20	- Commit with `lore-commit`. Put cleanup and feature changes in separa
+SKILL.md:76	9a402d1c808f68df	- When a task grows in scope, risk, or uncertainty, move it to release
+SKILL.md:77	dec3cbc6dcc96e90	- OMP is the main harness. The orchestrating session owns integration,
+SKILL.md:78	5116ea9499991892	- release-loop ends at a merged PR plus a retrospective. Tagging or de
 autonomous-run.md:3	6c749111a95d0c0d	Trigger: the user steps away or says "run until done". This file wraps
 autonomous-run.md:5	a99d3ccd2b24af33	1. **Write the exit predicate.** State done as a check a script can de
 autonomous-run.md:6	20e41cb6725873e7	2. **Write the run log.** Create `.tmint-stack/run.md` in the reposito
@@ -26,14 +34,14 @@ autonomous-run.md:10	a785f95d8cbf7c58	6. **Stop.** Stop when the predicate passe
 bug-fix.md:5	34a97589a0dcb053	1. **Reproduce it yourself.** Hit the bug with a test, a command, or t
 bug-fix.md:6	4bc70cb6992fbc77	2. **Find the root cause.** Write two or three hypotheses. For each, c
 bug-fix.md:7	6af279b04c18ced0	3. **Write the failing test.** Turn the reproduction into a regression
-bug-fix.md:8	d8cc0fc2f0e7f2f2	4. **Fix at the shared point.** Make the smallest change that removes 
+bug-fix.md:8	d8cc0fc2f0e7f2f2	4. **Fix at the shared point.** Make the smallest change that removes
 bug-fix.md:9	7fd72a14372278bd	5. **Verify on the same surface.** Rerun the step 1 command and the te
 bug-fix.md:10	c26bbbd47297fdff	6. **Commit.** Use `lore-commit`. Commit the failing test before the f
 feature.md:3	eb8f61140ef5a159	Trigger: new or changed behavior, small or medium in size. A task that
-feature.md:8	8ab824932b7d9dbf	4. **Split the work.** List the blocking first steps, the independent 
+feature.md:8	8ab824932b7d9dbf	4. **Split the work.** List the blocking first steps, the independent
 feature.md:9	cb2243a48fe415c3	5. **Build.** Follow `tdd`. Delegate slices per the router's delegatio
 feature.md:11	b509e9e79318f82b	7. **Verify on the real surface.** Run the step 3 check. For UI, use a
-feature.md:12	f5769d158515900b	8. **Commit.** Use `lore-commit`; one commit per logical change, each 
+feature.md:12	f5769d158515900b	8. **Commit.** Use `lore-commit`; one commit per logical change, each
 feature.md:14	ec437968fedd2e15	When the design choice was contested in step 2, run `interrogate.md` a
 interrogate.md:6	ef26c9093c8fbc06	2. **Make scratch copies.** Make a new run directory with `mktemp -d -
 interrogate.md:7	be2f6edb719b1b41	3. **Start two or three adversaries in parallel.** Use a different mod
