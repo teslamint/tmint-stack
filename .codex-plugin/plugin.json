@@ -1,6 +1,6 @@
 {
   "name": "tmint-stack",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Small software factory: one router skill, seven playbooks, and a subagent brief. Hands large or risky work to compound-loop release-loop.",
   "skills": "./skills/",
   "interface": {
