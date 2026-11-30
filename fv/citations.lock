@@ -1,0 +1,54 @@
+SKILL.md:14	fac1084b5e33a673	1. **Restate the goal.** In your first message, say in your own words 
+SKILL.md:15	6bf704cde159f239	2. **Pick the tier.** Hand the task to compound-loop `release-loop` wh
+SKILL.md:16	35d98b23c7157cb1	3. **Pick the playbook.** Use the first row that matches. Read the pla
+SKILL.md:18	e788a49bac21c1b9	| Task | Playbook |
+SKILL.md:19	4199ba454d6d3ae8	|---|---|
+SKILL.md:20	7704c41a3c9b9d10	| Answer a question, no change ("how", "why", "should we") | `playbook
+SKILL.md:21	1917a6177c3d6b5d	| Something is slow or uses too much of a resource | `playbooks/perf.m
+SKILL.md:22	fcc574676662af9e	| Something is broken | `playbooks/bug-fix.md` |
+SKILL.md:23	fa77e3c91f937c38	| Restructure with no behavior change | `playbooks/refactoring.md` |
+SKILL.md:24	0ebb565c7fc3dbec	| New or changed behavior | `playbooks/feature.md` |
+SKILL.md:25	004a81ba3687450d	| Break a finished change or a design before merge | `playbooks/interr
+SKILL.md:26	2ac379e0b9cf5ea4	| Anything else | `playbooks/feature.md` |
+SKILL.md:28	86f0ba3466ce4e3e	Wrap the chosen playbook in `playbooks/autonomous-run.md` when the use
+SKILL.md:30	63f725b52a38bac0	5. **Report.** Lead with the verdict: done, inconclusive, BLOCKED, or 
+SKILL.md:34	5920b70d9deb8afb	Run it after you understand the problem, not instead of understanding 
+SKILL.md:48	8b3c316aaadc9f28	- Give each subagent one slice with its own write paths. Two slices th
+SKILL.md:49	d46c650c671088a5	- Read every returned diff yourself. Rerun the check from your brief, 
+SKILL.md:50	6cf65c3dd6cfcebe	- A retry goes to a fresh subagent with the original brief, the new in
+autonomous-run.md:3	6c749111a95d0c0d	Trigger: the user steps away or says "run until done". This file wraps
+autonomous-run.md:5	a99d3ccd2b24af33	1. **Write the exit predicate.** State done as a check a script can de
+autonomous-run.md:6	20e41cb6725873e7	2. **Write the run log.** Create `.tmint-stack/run.md` in the reposito
+autonomous-run.md:7	260af20c3a9e0381	3. **Loop.** Start each iteration, and every resume after a context re
+autonomous-run.md:8	4b950c74ae72dc97	4. **Fix blockers on the way.** A broken test, a flaky check, or a nea
+autonomous-run.md:9	7cac4af9047a1474	5. **Change approach on a plateau.** After three iterations with no pr
+autonomous-run.md:10	a785f95d8cbf7c58	6. **Stop.** Stop when the predicate passes and every completion check
+bug-fix.md:5	34a97589a0dcb053	1. **Reproduce it yourself.** Hit the bug with a test, a command, or t
+bug-fix.md:6	4bc70cb6992fbc77	2. **Find the root cause.** Write two or three hypotheses. For each, c
+bug-fix.md:7	6af279b04c18ced0	3. **Write the failing test.** Turn the reproduction into a regression
+bug-fix.md:8	d8cc0fc2f0e7f2f2	4. **Fix at the shared point.** Make the smallest change that removes 
+bug-fix.md:9	7fd72a14372278bd	5. **Verify on the same surface.** Rerun the step 1 command and the te
+bug-fix.md:10	c26bbbd47297fdff	6. **Commit.** Use `lore-commit`. Commit the failing test before the f
+feature.md:3	eb8f61140ef5a159	Trigger: new or changed behavior, small or medium in size. A task that
+feature.md:8	8ab824932b7d9dbf	4. **Split the work.** List the blocking first steps, the independent 
+feature.md:9	cb2243a48fe415c3	5. **Build.** Follow `tdd`. Delegate slices per the router's delegatio
+feature.md:11	b509e9e79318f82b	7. **Verify on the real surface.** Run the step 3 check. For UI, use a
+feature.md:12	f5769d158515900b	8. **Commit.** Use `lore-commit`; one commit per logical change, each 
+feature.md:14	ec437968fedd2e15	When the design choice was contested in step 2, run `interrogate.md` a
+interrogate.md:6	ef26c9093c8fbc06	2. **Make scratch copies.** Make a new run directory with `mktemp -d -
+interrogate.md:7	be2f6edb719b1b41	3. **Start two or three adversaries in parallel.** Use a different mod
+interrogate.md:8	71908560cb6182d7	4. **Verify each finding yourself.** Rerun each command. Keep a findin
+interrogate.md:9	9a098abb6c19dcec	5. **Remove the scratch copies.** Run `git worktree list`, then `git w
+interrogate.md:10	342608211e994fcc	6. **Report.** Give the intent; then for each kept finding the command
+investigation.md:7	16e03b3ff7841495	3. **Write the answer.** For a "how" question: overview, key concepts,
+perf.md:5	99fc09b0da807d49	1. **Set the target.** Write the number that would change a decision (
+perf.md:8	9830ebc09cefdc4e	4. **Test hypotheses, cheapest first.** Try in this order and stop whe
+perf.md:9	74863eca143f3704	5. **Vet the number.** Answer each question from a run: What limits it
+perf.md:10	c7ed65e79f648d32	6. **Run the full case once.** Measure the real path the user waits on
+perf.md:11	2049b4b76990ef10	7. **Commit.** Use `lore-commit`. Put the before and after numbers, ru
+refactoring.md:7	0c2ee2c8a35e4bfe	3. **Make one move at a time.** Change, then run the step 1 checks. Fi
+worker.md:7	87e3ef679bf918ea	- Stay inside the write paths your brief names. A needed change outsid
+worker.md:9	b3a2e6ef05eb681c	- Make any choice you can undo, then report what you chose and why. Ne
+worker.md:12	613f9cf3c8f180f1	1. `PASS`, `ISSUES`, or `BLOCKED`.
+worker.md:14	3de48f46b8eb3a45	3. The check you ran: exact command and the part of its output that pr
+worker.md:15	5c608c045baa7077	4. Each issue with its evidence. List every issue you can prove, not o

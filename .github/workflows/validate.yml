@@ -33,5 +33,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g everystate@0.4.3
+      - name: model citations match the skill text
+        run: python3 fv/citations.py
       - name: everystate model checks
         run: fv/check.sh

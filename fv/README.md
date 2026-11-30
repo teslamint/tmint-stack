@@ -14,17 +14,20 @@ Each action in a model cites the `file:line` of the sentence that allows it. The
 
 ```sh
 npm install -g everystate@0.4.3
+python3 fv/citations.py
 fv/check.sh
 ```
+
+`citations.py` checks that every `file:line` a model cites still has the text the model was written against. `citations.lock` holds a hash of each cited line. The check fails when a cited line changed, moved, or went blank, or when a model cites a line the lock does not list.
 
 `check.sh` runs every config and compares its exit code with `expected.tsv`: 0 means the property holds, 11 a deadlock, 12 a broken invariant, 13 a run that never ends. A config that expects a non-zero exit is a mutant: the model with one skill sentence taken out. It must keep failing, which shows the passing configs depend on that sentence.
 
 ## When you change the skill text
 
-1. Find the actions that cite the lines you changed (`rg 'feature.md:14' fv`).
-2. Update those actions to what the new sentence allows. Do not flip a constant to its mutant value to get a pass.
+1. Run `python3 fv/citations.py`. It lists each cited line whose text changed and the model line that cites it.
+2. Update those model actions to what the new sentence allows. Do not flip a constant to its mutant value to get a pass. If lines only moved, update the citations.
 3. Run `fv/check.sh`. A new deadlock or violation is a finding about the text: fix the text, not the model.
-4. If line numbers moved, update the citations.
+4. Run `python3 fv/citations.py --update` to record the reviewed text in `citations.lock`.
 
 ## Limits
 
