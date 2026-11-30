@@ -56,8 +56,10 @@ loop	Seq	seq-greedy-stop-only	12
 loop	Seq	seq-legacy-early-commit-mutant	12
 loop	Seq	seq-primary	0
 loop	Seq	seq-stop-guarantees	0
+deleg	ConcurrentScratch	CSDividedNoRunDir	0
 deleg	ConcurrentScratch	CSDividedRoots	0
 deleg	ConcurrentScratch	CSMutationCrossRun	12
+deleg	ConcurrentScratch	CSMutationNoRunDir	12
 deleg	ConcurrentScratch	CSSharedTemp	0
 deleg	CircularSliceNeed	CircularDeadlock	0
 deleg	CircularSliceNeed	CircularMutationNoMerge	11
