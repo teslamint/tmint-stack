@@ -1,11 +1,11 @@
 ---
 name: tmint-stack
-description: "Use first on a coding task in teslamint's repositories. Routes the task to one of seven playbooks (investigation, bug fix, feature, refactor, perf, autonomous run, interrogate) and hands large or risky work to compound-loop release-loop."
+description: "Use first on a coding task in teslamint's repositories, an edit to ~/.agents instructions or skills, or when the user says \"work in my style\". Routes the task to one of seven playbooks (investigation, bug fix, feature, refactor, perf, autonomous run, interrogate), hands large or risky work to compound-loop release-loop, and holds the user's working style."
 ---
 
 # tmint-stack
 
-A small software factory: one router (this file), seven playbooks, and one subagent brief (`worker.md`). This file owns the order of work. The detailed discipline lives in existing skills, and the playbooks call them by name. Global rules and `teslamint-mode` still apply in full; this skill does not repeat them.
+A small software factory: one router (this file), seven playbooks, and one subagent brief (`worker.md`). This file owns the order of work and the user's working style. The detailed discipline lives in existing skills, and the playbooks call them by name. Global rules still apply in full; this skill does not repeat them.
 
 All paths below are relative to the folder that holds this file.
 
@@ -48,4 +48,42 @@ A bug fix goes in the shared function that all callers use, not in each caller. 
 - Give each subagent one slice with its own write paths. Two slices that must talk to each other are one slice. When a subagent reports that it needs a file outside its write paths, never widen its paths while another slice owns that file: wait until the owner returns, then give the change to the owner or merge the two slices into one. When the needs form a cycle (A needs B's file, B needs C's, ..., and the last needs A's), do not wait: merge every slice in the cycle into one at once.
 - Read every returned diff yourself. Rerun the check from your brief, not a command from the report. Write your own summary; never forward a subagent report as the result.
 - A retry goes to a fresh subagent with the original brief, the new instruction, and the failed report. After two failed retries of one slice, stop retrying and report BLOCKED with the failed reports.
-- Model choice follows the user's model routing table. A review runs on a different model from the one that wrote the work.
+- Model choice follows `<model_routing>` in `~/.claude/CLAUDE.md`. Bulk and mechanical work goes to the cheap model. A review runs on a different model from the one that wrote the work.
+- For substantial implementation or review, delegate to an available Claude or Antigravity (`agy`) model when the task and tools permit. Keep integration, verification, and final responsibility. Never claim a cross-provider review when only the local model ran.
+- During a long background run, report progress, how to check status, and the reason for any stall.
+
+## Autonomy and git
+
+- Do reversible in-scope work without asking. Ask only when the global execution rules require it.
+- For requested code work, continue after the playbook's commit step: push, PR, review with `pr-review-loop`, and merge when required tests, reviews, and checks pass. A task-specific no-push or no-merge instruction wins. Never bypass branch protection or merge with a failing required check.
+- Commit with `lore-commit`. Put cleanup and feature changes in separate commits. Stage explicit paths, and leave unrelated uncommitted work and untracked files alone.
+- Review a plan with `plan-review`.
+- When authorized work shows a recurring, measurable improvement, route it to `self-improve` under that skill's trigger and setup gates. A one-off observation is evidence to investigate, not a lasting user preference.
+
+## Verification
+
+- Use `engineering-judgment` for decisions and `implementation-verification` before you report done. Compare the result with the spec and with the user's approved goal; the user asks "did you check spec vs implementation?" when this step is skipped.
+- Name the reviewer's independence: self-check, other local agent, or external model.
+- For an instruction, skill, or plugin change, run a live pilot in a fresh session or an independent subagent, and check that the change reaches subagents.
+- For a skill that claims support in several agent programs, check discovery, invocation, and the user-visible result in each program. Report which programs you tested and which you only registered or inspected. Shared files or a run in another program do not prove support.
+
+## Release-loop hand-off
+
+Step 2 picks the tier. These rules cover the hand-off itself.
+
+- Do not hand off only because the user wants the task finished. For a small edit, write no design document and start no multi-lane review unless the user or the repository requires one.
+- Use the installed `compound-loop:release-loop` when its repository preflight succeeds, and read the installed version's phase skills before dispatch. Never call its `designing` or `implementing` skill as a shortcut: `designing` has a mandatory approval gate, and `implementing` advances to `reviewing`.
+- When a task grows in scope, risk, or uncertainty, move it to release-loop before the consequential step. Never silently downgrade a started release-loop run or bypass its gates.
+- OMP is the main harness. The orchestrating session owns integration, evidence, and outward actions. A worker's relayed approval never authorizes an outward action. Avoid routine review-thread replies.
+- release-loop ends at a merged PR plus a retrospective. Tagging or deployment is a separate `release` operation with an exact target and a rollback plan. Reuse direct user authorization already given for that target and scope. The plugin's `release publish` protocol always needs approval of its exact publication packet in the executing session. Never deploy to a guessed target.
+- Use `compound` only for a verified, reusable lesson.
+- When you change this routing, pilot it in an isolated repository when you can run one. In the report, keep static contract checks, model explanations, and real lifecycle runs apart. Never claim a phase or deployment ran from a model's description alone.
+
+## ~/.agents
+
+Before you edit instructions, rules, or skills in `~/.agents`, read `agents-repo.md` in this folder.
+
+## Replies
+
+- Short answers get no headings and no label-prefixed bullets. Let the layout carry structure.
+- When the user asks "did you understand it?", restate the intent of the rule you applied. Do not paraphrase its wording.
