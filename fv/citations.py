@@ -54,7 +54,7 @@ def main():
         if not text or not text.strip():
             errors.append(f"{where}: cites {name}:{k}, which is {'blank' if text is not None else 'past the end of the file'}")
             continue
-        current[f"{name}:{k}"] = (digest(text), text.strip()[:70])
+        current[f"{name}:{k}"] = (digest(text), text.strip()[:70].rstrip())
 
     if "--update" in sys.argv:
         if errors:
