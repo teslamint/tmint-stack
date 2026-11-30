@@ -35,13 +35,13 @@ Init ==
   /\ victory = FALSE
   /\ exposed = FALSE
 
-\* BF5 "Hit the bug ... Done when you have a command that shows wrong output."
+\* BF5 "Hit the bug ... Done when you have a command that shows the wrong output."
 ReproduceWrong ==
   /\ milestone = 1
   /\ milestone' = 2
   /\ UNCHANGED <<narrowWorks, surface, earlyCommit, lawfulCommit, halted, victory, exposed>>
 
-\* BF6 "Write two or three hypotheses ... Done when one survives."
+\* BF6 "Write two or three hypotheses ... Done when one hypothesis survives"
 EstablishCause ==
   /\ milestone = 2
   /\ milestone' = 3

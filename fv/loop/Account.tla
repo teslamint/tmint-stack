@@ -133,8 +133,9 @@ CrashReset ==
   /\ parkedKnown' = (IF CrashSite = "DuringBlocker" THEN FALSE ELSE parkedKnown)
   /\ UNCHANGED <<parked, dirt, peak, began, decided, rows>>
 
-\* NR7's recovery half: "every resume after a context reset [start] with
-\* `git status`: verify or revert any change that no log row explains."
+\* NR7's recovery half: "every resume after a context reset, with `git status
+\* --short` and `git stash list`: verify or revert any change or stash entry
+\* that no log row explains."
 \* Modelled as the revert horn; either horn drains the tree before new work.
 ReconcileAfterReset_KEEP_STASH ==
   /\ ~recognising

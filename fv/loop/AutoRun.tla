@@ -6,7 +6,7 @@ EXTENDS Naturals
 
 CONSTANTS
   Mode,                   \* Futility: every try worthless. Marginal: each try is closer but never enough
-  NumApproaches,          \* schemes available to "a different split/order" (NR:9)
+  NumApproaches,          \* schemes for "a different split, a different order" (NR:9)
   TripLen,                \* three iterations with no progress (NR:9)
   MaxBudget,              \* finite saturating effort counter
   EnableUserFallback,     \* models the user-only escape valve (NR:10)

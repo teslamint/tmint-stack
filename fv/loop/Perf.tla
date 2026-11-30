@@ -245,8 +245,8 @@ TypeOK ==
 VictoryCarriesPerfEvidence ==
   (halted /\ victory) => InnerChecksHold
 
-\* Former residual promise, now demanded by NR7's "commit only at the inner
-\* playbook's commit step, after its earlier completion checks hold".
+\* Former residual promise, now demanded by NR7's "Commit a kept change only at
+\* the inner playbook's commit step, after its earlier completion checks hold".
 CommitBeatsNoise ==
   committed => replicable
 
