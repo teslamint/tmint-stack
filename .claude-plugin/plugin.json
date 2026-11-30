@@ -5,5 +5,10 @@
   "author": {
     "name": "Jaehoon You"
   },
-  "keywords": ["workflow", "playbooks", "orchestration"]
+  "keywords": [
+    "workflow",
+    "playbooks",
+    "orchestration"
+  ],
+  "license": "MIT"
 }

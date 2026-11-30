@@ -6,5 +6,6 @@
   "interface": {
     "displayName": "tmint-stack",
     "shortDescription": "Router skill and playbooks for everyday coding tasks."
-  }
+  },
+  "license": "MIT"
 }
