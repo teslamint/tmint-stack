@@ -1,0 +1,13 @@
+{
+  "name": "tmint-stack",
+  "owner": {
+    "name": "Jaehoon You"
+  },
+  "plugins": [
+    {
+      "name": "tmint-stack",
+      "source": "./",
+      "description": "Small software factory: one router skill, seven playbooks, and a subagent brief."
+    }
+  ]
+}

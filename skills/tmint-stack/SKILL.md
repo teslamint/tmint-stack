@@ -1,0 +1,50 @@
+---
+name: tmint-stack
+description: "Use first on a coding task in teslamint's repositories. Routes the task to one of seven playbooks (investigation, bug fix, feature, refactor, perf, autonomous run, interrogate) and hands large or risky work to compound-loop release-loop."
+---
+
+# tmint-stack
+
+A small software factory: one router (this file), seven playbooks, and one subagent brief (`worker.md`). This file owns the order of work. The detailed discipline lives in existing skills, and the playbooks call them by name. Global rules and `teslamint-mode` still apply in full; this skill does not repeat them.
+
+All paths below are relative to the folder that holds this file.
+
+## Steps
+
+1. **Restate the goal.** In your first message, say in your own words the user's goal, the problem it solves, and, if the task ships a change, the smallest change you expect to meet it. Do not wait for confirmation. If the evidence rules out the requested change, show the evidence and stop. Done when the restatement is in the reply.
+2. **Pick the tier.** Hand the task to compound-loop `release-loop` when any of these is true: it changes a public contract, schema, or data model; it carries security or data-loss risk; it spans several subsystems and needs a written spec; it ends in a deployment. Otherwise stay here. Say the tier in one line. Done when the tier line is in the reply. Why: release-loop has the design and approval gates these cases need; this factory has none.
+3. **Pick the playbook.** Use the first row that matches. Read the playbook file before the first edit or command. Done when you named the playbook and read it.
+
+   | Task | Playbook |
+   |---|---|
+   | Answer a question, no change ("how", "why", "should we") | `playbooks/investigation.md` |
+   | Something is slow or uses too much of a resource | `playbooks/perf.md` |
+   | Something is broken | `playbooks/bug-fix.md` |
+   | Restructure with no behavior change | `playbooks/refactoring.md` |
+   | New or changed behavior | `playbooks/feature.md` |
+   | Break a finished change or a design before merge | `playbooks/interrogate.md` |
+
+   Wrap the chosen playbook in `playbooks/autonomous-run.md` when the user steps away or asks to "run until done". Run `playbooks/interrogate.md` after `feature.md` when the design choice was contested.
+4. **Run the playbook.** Put its steps in the todo list and finish each step's completion check before the next step.
+5. **Report.** Lead with the verdict. Then give the goal restatement, the evidence (command and result), and what you skipped with the condition that would make it worth doing.
+
+## The ladder
+
+Run it after you understand the problem, not instead of understanding it. Stop at the first rung that holds.
+
+1. The change does not need to exist. Say so in one line.
+2. The codebase already has it. Reuse it.
+3. The standard library or the platform does it.
+4. An installed dependency does it.
+5. Only then, write the minimum code that works.
+
+A bug fix goes in the shared function that all callers use, not in each caller. Find every caller before the edit.
+
+## Delegation
+
+- The first line of every subagent brief is `Read <absolute path of this folder>/worker.md before anything else.` Why: subagents start blank and load no skills on their own, so this is the only way the rules reach them.
+- After that line, the brief gives the goal, the exact files, the interface to keep, and the check that proves the slice done.
+- Give each subagent one slice with its own write paths. Two slices that must talk to each other are one slice.
+- Read every returned diff yourself. Rerun its check. Write your own summary; never forward a subagent report as the result.
+- A retry goes to a fresh subagent with the original brief, the new instruction, and the failed report.
+- Model choice follows the user's model routing table. A review runs on a different model from the one that wrote the work.
