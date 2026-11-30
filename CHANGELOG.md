@@ -2,6 +2,20 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-01
+
+The router absorbs the `teslamint-mode` skill, so one skill holds both the order of work and the user's working style.
+
+### Added
+
+- `SKILL.md` sections from `teslamint-mode`: autonomy and git, verification, the release-loop hand-off, and replies. The delegation section gains the Claude or Antigravity delegation rule and progress reports for long runs.
+- `agents-repo.md`: the `~/.agents` upkeep rules, read only before an edit there.
+- The skill description now also triggers on edits to `~/.agents` instructions or skills and on "work in my style".
+
+### Removed
+
+- The line that pointed to `teslamint-mode` as a separate skill.
+
 ## [0.1.5] - 2026-11-30
 
 No change to the skill text. This release adds checks that keep the skill and its models in step.
@@ -73,6 +87,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.2.0]: https://github.com/teslamint/tmint-stack/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/teslamint/tmint-stack/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/teslamint/tmint-stack/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/teslamint/tmint-stack/compare/v0.1.2...v0.1.3
