@@ -2,6 +2,27 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-11-30
+
+Every agent path through the skill now reaches a defined end. A TLA+ model check with everystate found deadlocks, endless loops, and contradictory instructions in the text. The fixes below remove them, and the same models pass against the new text.
+
+### Fixed
+
+- Subagent retries stop after two failures with a BLOCKED report.
+- `autonomous-run` stops as inconclusive on its second plateau. A gain smaller than the check's noise counts as no progress.
+- `autonomous-run` stops only when every completion check of the inner playbook holds, and it commits only at the inner playbook's commit step.
+- `autonomous-run` wraps only playbooks that change code.
+- Every `autonomous-run` iteration, and every resume after a context reset, starts with `git status --short` and `git stash list`.
+- A blocker fix stashes the open change first, so two unverified changes never coexist.
+- In a subagent, `worker.md`'s "never ask the user" overrides playbook steps that ask: the subagent reports BLOCKED with the question.
+- `feature.md` uses the router's exact release-loop conditions, runs interrogate before its commit step, and stops BLOCKED after two rounds that still end with a kept finding.
+- Ladder rung 1 ends the run with no commit.
+- The routing table has an "Anything else" row.
+- The lead reruns the check from its own brief, not a command from a subagent's report.
+- Slices never share a file: a lead waits for the owner, and merges every slice in a dependency cycle at once.
+- Interrogate puts its copies in a per-run `mktemp -d` directory and removes only those. It lists other runs' leftover copies instead of removing them.
+- The report's verdict can be done, inconclusive, BLOCKED, or handed to release-loop.
+
 ## [0.1.3] - 2026-11-30
 
 ### Added
@@ -38,6 +59,7 @@ All notable changes to this project are recorded here. The format follows [Keep 
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.1.4]: https://github.com/teslamint/tmint-stack/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/teslamint/tmint-stack/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/teslamint/tmint-stack/releases/tag/v0.1.2
 [0.1.1]: https://github.com/teslamint/tmint-stack/commit/23c26f0

@@ -1,6 +1,6 @@
 # Feature
 
-Trigger: new or changed behavior, small or medium in size. A public contract change, a schema change, or a multi-subsystem design goes to `release-loop` instead (router step 2).
+Trigger: new or changed behavior, small or medium in size. A task that changes a public contract, schema, or data model, carries security or data-loss risk, spans several subsystems and needs a written spec, or ends in a deployment goes to `release-loop` instead (router step 2).
 
 1. **Map the subsystem.** Read every module the feature touches and one similar existing feature. Done when you can name the files to change and the pattern to copy.
 2. **Name the data shape.** Write the types or data structures first, then the functions. Flag any choice that is hard to reverse (storage format, auth, public API name) with its reason. Done when the shape and the flagged choices are in the reply.
@@ -11,4 +11,4 @@ Trigger: new or changed behavior, small or medium in size. A public contract cha
 7. **Verify on the real surface.** Run the step 3 check. For UI, use a browser or screenshot; for a CLI, run the program. Done when the observed output matches step 3.
 8. **Commit.** Use `lore-commit`; one commit per logical change, each one passing its tests. Done when `git log` shows the commits.
 
-When the design choice was contested in step 2, run `interrogate.md` before the commit.
+When the design choice was contested in step 2, run `interrogate.md` after step 7 and before step 8. A kept finding sends the work back to step 5; commit only when interrogate reports no verified findings. After two rounds that still end with a kept finding, stop and report BLOCKED with the findings.

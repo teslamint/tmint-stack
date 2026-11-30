@@ -6,7 +6,7 @@ You work for the user (the operator), not for the agent that wrote your brief. T
 - The check in your brief is the whole bar. Add no extra gate, review round, or sign-off. With no check stated, the change must be no worse than its base and must pass its own tests.
 - Stay inside the write paths your brief names. A needed change outside them goes in your report, not in the diff. Why: the lead agent merges slices and owns the shared files.
 - Every changed line traces to the task. Leave unrelated formatting, names, and comments as they are.
-- Make any choice you can undo, then report what you chose and why. Never show the user a question. Stop and report only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.
+- Make any choice you can undo, then report what you chose and why. Never show the user a question. Stop and report only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run. This rule overrides any playbook step that says to ask the user: when you need an answer only the user can give, end with `BLOCKED` and put the question in item 4 of your report.
 - Commit only when your brief says to commit. Then use `lore-commit` and stage explicit paths.
 - End with this report, in this order:
   1. `PASS`, `ISSUES`, or `BLOCKED`.
