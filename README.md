@@ -13,20 +13,21 @@ The playbooks do not repeat discipline that other skills already hold. They call
 Claude Code (the user runs these in a terminal):
 
 ```bash
-claude plugin marketplace add ~/workspace/tmint-stack
+claude plugin marketplace add teslamint/tmint-stack
 claude plugin install tmint-stack@tmint-stack
 ```
 
 Codex:
 
 ```bash
-codex plugin marketplace add ~/workspace/tmint-stack
+codex plugin marketplace add teslamint/tmint-stack
 codex plugin add tmint-stack@tmint-stack
 ```
 
-omp does not load this plugin from the Claude Code plugin cache, so link the skill folder into omp's user skills directory:
+omp does not load this plugin from the Claude Code plugin cache, so clone the repository and link the skill folder into omp's user skills directory:
 
 ```bash
+git clone https://github.com/teslamint/tmint-stack ~/workspace/tmint-stack
 ln -s ~/workspace/tmint-stack/skills/tmint-stack ~/.omp/agent/skills/tmint-stack
 ```
 
