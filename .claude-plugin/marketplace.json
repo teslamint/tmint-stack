@@ -9,5 +9,6 @@
       "source": "./",
       "description": "Small software factory: one router skill, seven playbooks, and a subagent brief."
     }
-  ]
+  ],
+  "description": "Router skill and seven playbooks for everyday coding tasks"
 }
