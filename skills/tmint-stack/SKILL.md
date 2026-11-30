@@ -25,7 +25,7 @@ All paths below are relative to the folder that holds this file.
    | Break a finished change or a design before merge | `playbooks/interrogate.md` |
 
    Wrap the chosen playbook in `playbooks/autonomous-run.md` when the user steps away or asks to "run until done". Run `playbooks/interrogate.md` after `feature.md` when the design choice was contested.
-4. **Run the playbook.** Put its steps in the todo list and finish each step's completion check before the next step.
+4. **Run the playbook.** Put its steps in the todo list and finish each step's completion check before the next step. A step that names a skill (`tdd`, `debugging`, `lore-commit`, and others) means load that skill before you do the step. Done for a step when its completion check holds. Why: in pilot runs, agents that skipped loading `lore-commit` wrote the harness's default commit trailer instead of the `Assisted-by: <Model> with <Tool>` trailer the skill requires.
 5. **Report.** Lead with the verdict. Then give the goal restatement, the evidence (command and result), and what you skipped with the condition that would make it worth doing.
 
 ## The ladder
