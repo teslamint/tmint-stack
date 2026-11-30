@@ -3,8 +3,9 @@
 \* bug-fix.md. NR<n> = playbooks/autonomous-run.md:<n> in the fixed tree;
 \* BF<n> = playbooks/bug-fix.md:<n>; SR<n> = SKILL.md:<n>.
 \*
-\* Updated per the new sentences: NR7 still commits each improving iteration;
-\* NR10 now refuses success until the inner completion checks (BF5, BF6) hold.
+\* NR7 keeps an improving change and commits it only at the inner playbook's
+\* commit step (BF10); NR10 refuses success until the inner completion checks,
+\* including bug-fix step 5 (BF9), hold.
 EXTENDS Naturals
 
 CONSTANTS
@@ -113,8 +114,9 @@ DischargeCommitStep ==
   /\ lawfulCommit' = TRUE
   /\ UNCHANGED <<milestone, narrowWorks, surface, earlyCommit, halted, victory, exposed>>
 
-\* NR10 first limb as fixed: "Stop when the predicate passes AND every
-\* completion check of the inner playbook holds (for example bug-fix step 5)"
+\* NR10 first limb: "Stop when the predicate passes and every completion
+\* check of the inner playbook holds (for example bug-fix step 5, perf's
+\* repeated runs)"
 InnerChecksHold ==
   /\ narrowWorks
   /\ surface = "Healthy"

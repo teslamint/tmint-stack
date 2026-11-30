@@ -14,7 +14,7 @@
 \*   autonomous-run.md:5 "A vague goal ... goes back to the user before
 \*                                   the run starts."
 \*   bug-fix.md:5          "Ask the user only after your own attempts
-\*                                   fail."
+\*                                   fail, and list what you tried."
 \*
 \* PROMISE: no reachable juncture lacks a legitimate move, and the standing
 \* rule and the playbooks can be obeyed together.

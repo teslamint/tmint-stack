@@ -145,7 +145,7 @@ ReconcileAfterReset_KEEP_STASH ==
   /\ parkedKnown' = TRUE                 \* the mandated `git stash list` sees the entry
   /\ UNCHANGED <<busy, parked, peak, began, decided, rows>>
 
-\* Other lawful horn of "verify or revert any stash entry": drop it as
+\* Other lawful horn of "verify or revert any change or stash entry": drop it as
 \* unexplained, also learned from `git stash list`.
 ReconcileAfterReset_DROP_STASH ==
   /\ ~recognising

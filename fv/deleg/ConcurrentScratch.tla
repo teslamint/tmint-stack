@@ -1,18 +1,21 @@
 -------------------------- MODULE ConcurrentScratch --------------------------
-\* NEW-TEXT AUDIT of interrogate.md:9.
+\* AUDIT of the scratch-copy removal step (interrogate.md:9).
 \*
-\* The fixed removal sentence says:
-\*   "Run `git worktree list`, then `git worktree remove --force` for every
-\*    entry under the temporary directory, including copies left by an
-\*    earlier run or before a context reset. Done when `git worktree list`
-\*    shows only the real checkout and its own worktrees."
+\* The round-two text (before v0.1.4 shipped) removed every entry under the
+\* temporary directory, including copies left by an earlier run. It did not
+\* say whether that root is exclusive to this run, so a shared root let the
+\* sweep remove another live run's copies.
 \*
-\* It does not say which temporary directory, whether that root is exclusive to
-\* this run, or how to tell a dead ancestor's copy from another live run's copy.
-\* If the root is shared (the natural way an heir can still see yesterday's
-\* copies), the sweep seizes every entry in it.  This model instantiates that
-\* reading; Namespace = "divided-roots" is the favourable reading in which no
-\* other run's copy is in view.
+\* interrogate.md:9 now says: "Run `git worktree list`, then `git worktree
+\* remove --force` for every entry inside this run's directory, including
+\* copies made before a context reset. Never remove a worktree outside it:
+\* another run may still use it."
+\*
+\* The model has no action that removes a worktree outside this run's
+\* directory, so NoForeignCasualty holds; CSMutationCrossRun adds that action
+\* and breaks it (exit 12).  Namespace is set in the configs but no action
+\* reads it, so CSSharedTemp and CSDividedRoots check the same states.  Context
+\* resets are modelled in ScratchCleanup.tla, not here.
 \*
 \* PROMISE EXAMINED: interrogate cleanup does not destroy anybody else's work.
 \* ------------------------------------------------------------------------------

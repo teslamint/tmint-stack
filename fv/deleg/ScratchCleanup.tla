@@ -1,6 +1,7 @@
 --------------------------- MODULE ScratchCleanup -----------------------------
 \* Lifetime of scratch worktrees in interrogate's per-run directory, including a
-\* context reset and the new "never remove outside it" perimeter.
+\* context reset. Every copy here is inside this run's directory; the "Never
+\* remove a worktree outside it" perimeter is checked in ConcurrentScratch.tla.
 \*
 \* NEW TEXT, playbooks/interrogate.md:6 and :9:
 \*   "Make a new run directory with `mktemp -d -t interrogate`. Create one
@@ -9,7 +10,8 @@
 \*   "Run `git worktree list`, then `git worktree remove --force` for every
 \*    entry inside this run's directory, including copies made before a context
 \*    reset. Never remove a worktree outside it: another run may still use it.
-\*    Done when `git worktree list` shows no entry inside the run directory."
+\*    ... Done when `git worktree list` shows no entry inside the run
+\*    directory."
 \*
 \* The run-directory path is written in the reply before the first copy, so it
 \* survives a context reset as a durable record (`runDirSaved`).  Volatile

@@ -1,25 +1,25 @@
 ----------------------- MODULE CircularSliceNeed -----------------------------
-\* FOURTH-TEXT CHECK for SKILL.md:48 (two-slice case):
-\*   "When a subagent reports that it needs a file outside its write paths,
-\*    never widen its paths while another slice owns that file: wait until the
-\*    owner returns, then give the change to the owner or merge the two slices
-\*    into one.  When the owner also needs a file of the waiting slice, do
-\*    not wait: merge the two slices at once.  FIFTH TEXT generalises this:
-\*    "When the needs form a cycle ... merge every slice in the cycle into one
-\*    at once.""
+\* Two-slice case of SKILL.md:48: "When a subagent reports that it needs a
+\*    file outside its write paths, never widen its paths while another slice
+\*    owns that file: wait until the owner returns, then give the change to the
+\*    owner or merge the two slices into one. When the needs form a cycle ...
+\*    do not wait: merge every slice in the cycle into one at once."
+\* (The round-four text had a pair-only rule; RingSliceNeed.tla checks longer
+\* cycles.)
 \*
 \* Instantiate the cyclic case: slice A needs B's file and slice B needs A's
-\* file.  Neither may be widened while the other lives.  The only resolution the
-\* sentence authorises begins after "the owner returns".  But each return needs
-\* the other slice's file first, so no return is available.  No widening, no
-\* merge before return: a classical circular wait.
+\* file.  Neither may be widened while the other lives, and each return needs
+\* the other slice's file first.  Without the cycle rule the only resolution
+\* waits for "the owner returns", a circular wait (CircularMutationNoMerge,
+\* exit 11).  With the cycle rule, MergeMutual resolves both needs at once
+\* (CircularDeadlock, exit 0).
 \*
 \* A slice "returns" only when its own need has been serviced.
 \* ------------------------------------------------------------------------------
 EXTENDS Naturals, TLC
 
 CONSTANTS
-  DropImmediateMerge   \* detector only: remove the new reciprocal-merge sentence
+  DropImmediateMerge   \* detector only: remove the cycle-merge sentence
 
 SLICES == {"sliceA", "sliceB"}
 Peer(p) == IF p = "sliceA" THEN "sliceB" ELSE "sliceA"
@@ -30,9 +30,6 @@ VARIABLES
   returned   \* SLICES -> BOOLEAN: the slice has returned its report
 
 vars == <<need, serviced, returned>>
-
-\* Both slices need a file of the other: the new sentence says merge at once.
-Reciprocal(p) == need[p] /\ need[Peer(p)]
 
 JoinedRest ==                                        \* declared merge is an end
   /\ returned["sliceA"] /\ returned["sliceB"]
@@ -58,8 +55,8 @@ ServiceAfterOwnerReturns(p) ==                       \* SKILL.md:48
   /\ serviced' = [serviced EXCEPT ![p] = TRUE]
   /\ UNCHANGED <<need, returned>>
 
-\* NEW SENTENCE: "When the owner also needs a file of the waiting slice, do
-\* not wait: merge the two slices at once."  Both needs resolve together.
+\* SKILL.md:48 "When the needs form a cycle ... do not wait: merge every slice
+\* in the cycle into one at once." For two slices, both needs resolve together.
 MergeMutual ==                                         \* SKILL.md:48
   /\ ~DropImmediateMerge
   /\ need["sliceA"] /\ need["sliceB"]
