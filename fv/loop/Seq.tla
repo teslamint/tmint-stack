@@ -8,7 +8,7 @@
 EXTENDS Naturals
 
 CONSTANTS
-  LegacyOuterCommit,  \* mutation: old NR7 per-iteration commit before BF9/BF10
+  LegacyOuterCommit,  \* mutation: v0.1.3 per-iteration commit before BF9/BF10
   LegacyGreedyStop,   \* mutation: pre-fix stop that ignored inner checks
   LatentFlaw          \* a wider-than-predicate regression exists to be found
 

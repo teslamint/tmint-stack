@@ -13,7 +13,7 @@ CONSTANTS
   FallbackAfter,          \* effort after which the user road appears
   InnerCooperates,        \* inner playbook completion can finish once the predicate is met
   ArrivalsPossible,       \* the workload may actually attain the predicate
-  NaiveProgressCriterion, \* mutation: reinstate the OLD "moved toward" rule (dropped in NR:7)
+  NaiveProgressCriterion, \* mutation: reinstate the v0.1.3 "moved toward" rule
   MicroGainCountsAsProgress, \* mutation: ignore NR7's run-to-run-noise floor
   AllowIllegalAbandon,    \* mutation: abandon pretending it is a stop
   LegacyPlateauLoops      \* mutation: ignore NR9's second-plateau/exhaustion stop
@@ -81,7 +81,7 @@ MarginalStep ==
 
 \* MUTATION only (NaiveProgressCriterion): the OLD rule "moved toward the
 \* predicate" with no anti-regression limb. Buys one conjunct, sells the
-\* other, resets patience. Mirrors pre-fix AR:7 so the counterexample can be
+\* other, resets patience. Mirrors the v0.1.3 loop step so the counterexample can be
 \* replayed; under the fixed text this action is unavailable.
 NaiveExchange ==
   /\ ~halted

@@ -127,7 +127,7 @@ PickTierRelease ==
   /\ UNCHANGED <<rounds, pb, wrap, oblig, keptFinding, committed, retries, resets,
                  dirtyUnexplained, noProgress, plateaus, sliceOK>>
 
-\* SKILL.md:16 — "Use the first row that matches."  SKILL.md:26 is the fallback.
+\* SKILL.md:16 "Use the first row that matches."  SKILL.md:26 is the fallback.
 PickPlaybook ==
   /\ phase = "TierDone"
   /\ (Task /= 7 \/ Mutant /= 6)   \* mutation 6: no fallback row
@@ -224,7 +224,7 @@ InterrogateClean ==
   /\ UNCHANGED <<rounds, saidTier, pb, wrap, oblig, committed, reported, verdict, retries,
                  resets, dirtyUnexplained, noProgress, plateaus, sliceOK>>
 
-\* Mutation 8: the old SKILL.md:27 reading, interrogate after feature.md.
+\* Mutation 8: the v0.1.3 router text, interrogate after feature.md.
 PostCommitInterrogate ==
   /\ Mutant = 8 /\ phase = "Done" /\ committed /\ pb = "feature" /\ Contested
   /\ keptFinding' = TRUE
