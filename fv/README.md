@@ -2,13 +2,14 @@
 
 These [everystate](https://github.com/mattzcarey/everystate) (TLA+) models check that an agent following `skills/tmint-stack/` literally always reaches a defined end (done, inconclusive, BLOCKED, or a hand-off to release-loop), never gets two instructions it cannot both obey, and keeps the promises the files state.
 
-Each action in a model cites the `file:line` of the sentence that allows it. The citations match the skill text at v0.1.4.
+Each action in a model cites the `file:line` of the sentence that allows it. The citations match the skill text at v0.1.4, except `style/`, which matches v0.2.1.
 
 | Folder | What it models |
 |---|---|
 | `router/` | Tier and playbook choice, wrappers, the ladder, subagent retries |
 | `loop/` | `autonomous-run` around `bug-fix` and `perf`: plateaus, context resets, stashed blockers, commit timing |
 | `deleg/` | Delegation, slice write paths and dependency cycles, scratch worktree cleanup, "never ask the user" in a subagent |
+| `style/` | The working-style sections from v0.2.0: review independence, push/PR/merge after the commit step, no-push and no-merge orders, relayed approvals, failing required checks, a task that grows mid-run |
 
 ## Run
 

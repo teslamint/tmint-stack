@@ -48,14 +48,14 @@ A bug fix goes in the shared function that all callers use, not in each caller. 
 - Give each subagent one slice with its own write paths. Two slices that must talk to each other are one slice. When a subagent reports that it needs a file outside its write paths, never widen its paths while another slice owns that file: wait until the owner returns, then give the change to the owner or merge the two slices into one. When the needs form a cycle (A needs B's file, B needs C's, ..., and the last needs A's), do not wait: merge every slice in the cycle into one at once.
 - Read every returned diff yourself. Rerun the check from your brief, not a command from the report. Write your own summary; never forward a subagent report as the result.
 - A retry goes to a fresh subagent with the original brief, the new instruction, and the failed report. After two failed retries of one slice, stop retrying and report BLOCKED with the failed reports.
-- Model choice follows `<model_routing>` in `~/.claude/CLAUDE.md`. Bulk and mechanical work goes to the cheap model. A review runs on a different model from the one that wrote the work.
+- Model choice follows `<model_routing>` in `~/.claude/CLAUDE.md`. Bulk and mechanical work goes to the cheap model. A review runs on a different model from the one that wrote the work; when no other model is available, run it as a self-check and name it so.
 - For substantial implementation or review, delegate to an available Claude or Antigravity (`agy`) model when the task and tools permit. Keep integration, verification, and final responsibility. Never claim a cross-provider review when only the local model ran.
 - During a long background run, report progress, how to check status, and the reason for any stall.
 
 ## Autonomy and git
 
 - Do reversible in-scope work without asking. Ask only when the global execution rules require it.
-- For requested code work, continue after the playbook's commit step: push, PR, review with `pr-review-loop`, and merge when required tests, reviews, and checks pass. A task-specific no-push or no-merge instruction wins. Never bypass branch protection or merge with a failing required check.
+- For requested code work, continue after the playbook's commit step: push, PR, review with `pr-review-loop`, and merge when required tests, reviews, and checks pass. A task-specific no-push or no-merge instruction wins. Never bypass branch protection or merge with a failing required check. When a required check still fails after two fix rounds, stop and report BLOCKED with the failing check.
 - Commit with `lore-commit`. Put cleanup and feature changes in separate commits. Stage explicit paths, and leave unrelated uncommitted work and untracked files alone.
 - Review a plan with `plan-review`.
 - When authorized work shows a recurring, measurable improvement, route it to `self-improve` under that skill's trigger and setup gates. A one-off observation is evidence to investigate, not a lasting user preference.
