@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-12-01
+
+No change to the skill text. This release checks real agent runs against the scratch-cleanup model.
+
+### Added
+
+- `fv/conform/`: six recorded `interrogate` runs (Claude Code, Codex, and omp, each with the current text and with the v0.1.3 step 2 that makes no run directory), checked with `everystate conform` against `fv/deleg/ConcurrentScratch.tla`. CI runs `fv/conform/check.sh`. In every run the agent made its own subdirectory and left the other run's live worktree alone.
+
 ## [0.2.2] - 2026-12-01
 
 ### Fixed
@@ -106,6 +114,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.2.3]: https://github.com/teslamint/tmint-stack/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/teslamint/tmint-stack/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/teslamint/tmint-stack/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/teslamint/tmint-stack/compare/v0.1.5...v0.2.0
