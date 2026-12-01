@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-01
+
+The plugin now ships `pr-review-loop`, the skill the router names for push, PR, review, and merge after the commit step. It moves here from `~/.agents`, so the plugin no longer depends on a skill installed elsewhere for that step.
+
+### Added
+
+- `skills/pr-review-loop/SKILL.md`: picks the review path (CodeRabbit or another available reviewer, else a local review named self-check, same-model agent, or other model), triages each finding, re-checks the latest remote head after every push, and merges only after the required review and checks pass. The text is unchanged from `~/.agents` commit `1474856`. It keeps its name and its PR trigger, so other skills that name `pr-review-loop` still find it.
+
 ## [0.3.0] - 2026-12-01
 
 The plugin now ships `lore-commit`, the commit skill that every playbook's commit step names. It moves here from `~/.agents`, so the plugin no longer depends on a skill installed elsewhere.
@@ -122,6 +130,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.4.0]: https://github.com/teslamint/tmint-stack/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/teslamint/tmint-stack/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/teslamint/tmint-stack/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/teslamint/tmint-stack/compare/v0.2.1...v0.2.2
