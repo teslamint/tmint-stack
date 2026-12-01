@@ -7,7 +7,7 @@
     {
       "name": "tmint-stack",
       "source": "./",
-      "description": "Small software factory: one router skill, seven playbooks, a subagent brief, and the lore-commit and pr-review-loop skills."
+      "description": "Small software factory: one router skill, seven playbooks, a subagent brief, and five process skills (lore-commit, pr-review-loop, engineering-judgment, implementation-verification, plan-review)."
     }
   ],
   "description": "Router skill and seven playbooks for everyday coding tasks"

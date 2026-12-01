@@ -1,7 +1,7 @@
 {
   "name": "tmint-stack",
-  "version": "0.4.0",
-  "description": "Small software factory: one router skill, seven playbooks, a subagent brief, and the lore-commit and pr-review-loop skills. Hands large or risky work to compound-loop release-loop.",
+  "version": "0.5.0",
+  "description": "Small software factory: one router skill, seven playbooks, a subagent brief, and five process skills (lore-commit, pr-review-loop, engineering-judgment, implementation-verification, plan-review). Hands large or risky work to compound-loop release-loop.",
   "author": {
     "name": "Jaehoon You"
   },

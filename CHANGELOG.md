@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-01
+
+The plugin now ships the three process skills the router names for judgment, verification, and plan review. They move here from `~/.agents`, so the plugin no longer depends on skills installed elsewhere for those steps.
+
+### Added
+
+- `skills/engineering-judgment/SKILL.md`, `skills/implementation-verification/SKILL.md`, and `skills/plan-review/SKILL.md`. The text comes from `~/.agents` commit `8f3d02c`. Each keeps its name and trigger, so other skills that name it still find it.
+
+### Fixed
+
+- `engineering-judgment` named reviews "self-check, another local agent, or external reviewer", the label list that 0.2.2 replaced in the router. It now uses the router's labels: self-check, same-model agent, or other model, with the reviewer's model.
+
 ## [0.4.0] - 2026-12-01
 
 The plugin now ships `pr-review-loop`, the skill the router names for push, PR, review, and merge after the commit step. It moves here from `~/.agents`, so the plugin no longer depends on a skill installed elsewhere for that step.
@@ -130,6 +142,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.5.0]: https://github.com/teslamint/tmint-stack/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/teslamint/tmint-stack/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/teslamint/tmint-stack/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/teslamint/tmint-stack/compare/v0.2.2...v0.2.3
