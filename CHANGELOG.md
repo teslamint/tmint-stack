@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-01
+
+### Fixed
+
+- A review subagent on the author's model now has its own label, "same-model agent". Before, the labels were "self-check, other local agent, or external model", and a live Codex pilot named such a review "other local agent", which hides that no other model reviewed. Each label now says what ran, and the report names the reviewer's model.
+
 ## [0.2.1] - 2026-12-01
 
 A model check of the sections merged in 0.2.0 found two runs with no defined end. The text now ends both.
@@ -100,6 +106,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.2.2]: https://github.com/teslamint/tmint-stack/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/teslamint/tmint-stack/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/teslamint/tmint-stack/compare/v0.1.5...v0.2.0
 [0.1.5]: https://github.com/teslamint/tmint-stack/compare/v0.1.4...v0.1.5

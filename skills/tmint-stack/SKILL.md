@@ -48,7 +48,7 @@ A bug fix goes in the shared function that all callers use, not in each caller. 
 - Give each subagent one slice with its own write paths. Two slices that must talk to each other are one slice. When a subagent reports that it needs a file outside its write paths, never widen its paths while another slice owns that file: wait until the owner returns, then give the change to the owner or merge the two slices into one. When the needs form a cycle (A needs B's file, B needs C's, ..., and the last needs A's), do not wait: merge every slice in the cycle into one at once.
 - Read every returned diff yourself. Rerun the check from your brief, not a command from the report. Write your own summary; never forward a subagent report as the result.
 - A retry goes to a fresh subagent with the original brief, the new instruction, and the failed report. After two failed retries of one slice, stop retrying and report BLOCKED with the failed reports.
-- Model choice follows `<model_routing>` in `~/.claude/CLAUDE.md`. Bulk and mechanical work goes to the cheap model. A review runs on a different model from the one that wrote the work; when no other model is available, run it as a self-check and name it so.
+- Model choice follows `<model_routing>` in `~/.claude/CLAUDE.md`. Bulk and mechanical work goes to the cheap model. A review runs on a different model from the one that wrote the work; when no other model is available, run it as a self-check or in a same-model agent, and name it as the Verification section says.
 - For substantial implementation or review, delegate to an available Claude or Antigravity (`agy`) model when the task and tools permit. Keep integration, verification, and final responsibility. Never claim a cross-provider review when only the local model ran.
 - During a long background run, report progress, how to check status, and the reason for any stall.
 
@@ -63,7 +63,7 @@ A bug fix goes in the shared function that all callers use, not in each caller. 
 ## Verification
 
 - Use `engineering-judgment` for decisions and `implementation-verification` before you report done. Compare the result with the spec and with the user's approved goal; the user asks "did you check spec vs implementation?" when this step is skipped.
-- Name the reviewer's independence: self-check, other local agent, or external model.
+- Name the reviewer's independence by what ran, and name the reviewer's model: self-check (the session that wrote the work), same-model agent (a separate session or subagent on the author's model), or other model (an agent or tool on a different model).
 - For an instruction, skill, or plugin change, run a live pilot in a fresh session or an independent subagent, and check that the change reaches subagents.
 - For a skill that claims support in several agent programs, check discovery, invocation, and the user-visible result in each program. Report which programs you tested and which you only registered or inspected. Shared files or a run in another program do not prove support.
 

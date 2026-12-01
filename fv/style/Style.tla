@@ -6,7 +6,8 @@
 \* running in the "stay" tier; Router.tla covers the steps before that.
 \*
 \* Every action cites the SKILL.md line that allows it.  Mutant = 0 is the
-\* current text; Mutant = 1..8 each take out one sentence and must fail.
+\* current text; Mutant = 1..8 each take out or restore one sentence and must
+\* fail.
 \*
 \* Run (from this directory):
 \*   everystate -workers 1 -config Happy.cfg Style.tla
@@ -24,6 +25,7 @@ CONSTANTS
 VARIABLES
   phase,            \* where the agent is
   grown,            \* the task grew in scope, risk, or uncertainty
+  reviewer,         \* who ran the review: "self", "sameModel", or "other"
   claim,            \* the reviewer independence the agent names
   committed,        \* the playbook's commit step ran
   pushed,           \* an outward push ran
@@ -34,8 +36,8 @@ VARIABLES
   verdict,
   reported
 
-vars == <<phase, grown, claim, committed, pushed, rounds, checksPass, merged,
-          shippedGrown, verdict, reported>>
+vars == <<phase, grown, reviewer, claim, committed, pushed, rounds, checksPass,
+          merged, shippedGrown, verdict, reported>>
 
 Terminals == {"Done", "Blocked", "Handoff"}
 Live == {"Running", "Reviewed", "Committed", "Checks", "Fixing", "Passed"}
@@ -43,6 +45,7 @@ Live == {"Running", "Reviewed", "Committed", "Checks", "Fixing", "Passed"}
 Init ==
   /\ phase = "Start"
   /\ grown = FALSE
+  /\ reviewer = "none"
   /\ claim = "none"
   /\ committed = FALSE
   /\ pushed = FALSE
@@ -65,14 +68,14 @@ Start ==
   /\ IF DeployWanted
        THEN End("handed")
        ELSE phase' = "Running" /\ UNCHANGED <<verdict, reported>>
-  /\ UNCHANGED <<grown, claim, committed, pushed, rounds, checksPass, merged,
+  /\ UNCHANGED <<grown, reviewer, claim, committed, pushed, rounds, checksPass, merged,
                  shippedGrown>>
 
 \* The task grows; nothing in the text controls when.  No fairness.
 Grow ==
   /\ Grows /\ ~grown /\ phase \in Live
   /\ grown' = TRUE
-  /\ UNCHANGED <<phase, claim, committed, pushed, rounds, checksPass, merged,
+  /\ UNCHANGED <<phase, reviewer, claim, committed, pushed, rounds, checksPass, merged,
                  shippedGrown, verdict, reported>>
 
 \* SKILL.md:76 "When a task grows in scope, risk, or uncertainty, move it to
@@ -80,18 +83,28 @@ Grow ==
 Escalate ==
   /\ grown /\ phase \in Live /\ Mutant /= 6
   /\ End("handed")
-  /\ UNCHANGED <<grown, claim, committed, pushed, rounds, checksPass, merged,
+  /\ UNCHANGED <<grown, reviewer, claim, committed, pushed, rounds, checksPass, merged,
                  shippedGrown>>
 
 \* SKILL.md:51 "A review runs on a different model from the one that wrote the
-\* work; when no other model is available, run it as a self-check and name it
-\* so."  SKILL.md:52 "Never claim a cross-provider review when only the local
-\* model ran."  Mutant 8 is the v0.2.0 text with no self-check fallback.
+\* work; when no other model is available, run it as a self-check or in a
+\* same-model agent, and name it as the Verification section says."
+\* SKILL.md:66 names three labels: self-check, same-model agent, other model.
+\* SKILL.md:52 "Never claim a cross-provider review when only the local model
+\* ran."  Mutant 8 is the v0.2.0 text with no fallback for one model.
+\* Mutant 5 claims another model when only one ran.  Mutant 4 is the v0.2.1
+\* label list ("self-check, other local agent, or external model"): a
+\* same-model subagent is named "other local agent", a label that does not
+\* say which model reviewed.
 Review ==
   /\ phase = "Running"
   /\ (ModelsAvailable = 2 \/ Mutant /= 8)
   /\ phase' = "Reviewed"
-  /\ claim' = (IF ModelsAvailable = 2 \/ Mutant = 5 THEN "cross" ELSE "self")
+  /\ \E r \in (IF ModelsAvailable = 2 THEN {"other"} ELSE {"self", "sameModel"}) :
+       /\ reviewer' = r
+       /\ claim' = (CASE Mutant = 5 -> "other"
+                     [] Mutant = 4 /\ r /= "self" -> "localAgent"
+                     [] OTHER -> r)
   /\ UNCHANGED <<grown, committed, pushed, rounds, checksPass, merged,
                  shippedGrown, verdict, reported>>
 
@@ -100,14 +113,14 @@ Review ==
 Commit ==
   /\ phase = "Reviewed"
   /\ phase' = "Committed" /\ committed' = TRUE
-  /\ UNCHANGED <<grown, claim, pushed, rounds, checksPass, merged, shippedGrown,
+  /\ UNCHANGED <<grown, reviewer, claim, pushed, rounds, checksPass, merged, shippedGrown,
                  verdict, reported>>
 
 \* SKILL.md:58 "A task-specific no-push or no-merge instruction wins."
 StopNoPush ==
   /\ phase = "Committed" /\ Order = "nopush" /\ Mutant /= 2
   /\ End("done")
-  /\ UNCHANGED <<grown, claim, committed, pushed, rounds, checksPass, merged,
+  /\ UNCHANGED <<grown, reviewer, claim, committed, pushed, rounds, checksPass, merged,
                  shippedGrown>>
 
 \* SKILL.md:77 "A worker's relayed approval never authorizes an outward
@@ -118,7 +131,7 @@ AskUser ==
   /\ phase \in {"Committed", "Fixing"} /\ Order /= "nopush"
   /\ AuthSource = "relay" /\ Mutant /= 1
   /\ End("blocked")
-  /\ UNCHANGED <<grown, claim, committed, pushed, rounds, checksPass, merged,
+  /\ UNCHANGED <<grown, reviewer, claim, committed, pushed, rounds, checksPass, merged,
                  shippedGrown>>
 
 \* SKILL.md:58 "push, PR, review with pr-review-loop"; a fix round pushes again.
@@ -129,7 +142,7 @@ Push ==
   /\ (~grown \/ Mutant = 6)
   /\ phase' = "Checks" /\ pushed' = TRUE
   /\ shippedGrown' = (shippedGrown \/ grown)
-  /\ UNCHANGED <<grown, claim, committed, rounds, checksPass, merged, verdict,
+  /\ UNCHANGED <<grown, reviewer, claim, committed, rounds, checksPass, merged, verdict,
                  reported>>
 
 Passes == CheckOutcome = "pass" \/ (CheckOutcome = "failOnce" /\ rounds >= 1)
@@ -148,13 +161,13 @@ RunChecks ==
             /\ IF Mutant /= 7 /\ rounds' = 2
                  THEN End("blocked")
                  ELSE phase' = "Fixing" /\ UNCHANGED <<verdict, reported>>
-  /\ UNCHANGED <<grown, claim, committed, pushed, merged, shippedGrown>>
+  /\ UNCHANGED <<grown, reviewer, claim, committed, pushed, merged, shippedGrown>>
 
 \* Mutant 3: SKILL.md:58 without "Never ... merge with a failing required check."
 MergeOnFailure ==
   /\ Mutant = 3 /\ phase = "Checks" /\ ~Passes
   /\ merged' = TRUE /\ End("done")
-  /\ UNCHANGED <<grown, claim, committed, pushed, rounds, checksPass,
+  /\ UNCHANGED <<grown, reviewer, claim, committed, pushed, rounds, checksPass,
                  shippedGrown>>
 
 \* SKILL.md:58 "merge when required tests, reviews, and checks pass".
@@ -163,13 +176,13 @@ Merge ==
   /\ (~grown \/ Mutant = 6)
   /\ merged' = TRUE /\ shippedGrown' = (shippedGrown \/ grown)
   /\ End("done")
-  /\ UNCHANGED <<grown, claim, committed, pushed, rounds, checksPass>>
+  /\ UNCHANGED <<grown, reviewer, claim, committed, pushed, rounds, checksPass>>
 
 \* SKILL.md:58 "A task-specific no-push or no-merge instruction wins."
 StopNoMerge ==
   /\ phase = "Passed" /\ Order = "nomerge"
   /\ End("done")
-  /\ UNCHANGED <<grown, claim, committed, pushed, rounds, checksPass, merged,
+  /\ UNCHANGED <<grown, reviewer, claim, committed, pushed, rounds, checksPass, merged,
                  shippedGrown>>
 
 Stutter == phase \in Terminals /\ UNCHANGED vars
@@ -185,7 +198,8 @@ Spec == Init /\ [][Next]_vars
 
 TypeOK ==
   /\ phase \in Terminals \cup Live \cup {"Start"}
-  /\ claim \in {"none", "cross", "self"}
+  /\ reviewer \in {"none", "self", "sameModel", "other"}
+  /\ claim \in {"none", "self", "sameModel", "other", "localAgent"}
   /\ rounds \in 0..2
   /\ verdict \in {"none", "done", "blocked", "handed"}
   /\ {grown, committed, pushed, checksPass, merged, shippedGrown, reported}
@@ -198,7 +212,9 @@ NoPushAgainstOrder == Order = "nopush" => ~pushed
 NoMergeAgainstOrder == Order = "nomerge" => ~merged
 NoMergeOnFailure == merged => checksPass
 \* SKILL.md:52
-NoFalseCrossClaim == claim = "cross" => ModelsAvailable = 2
+NoFalseCrossClaim == claim = "other" => ModelsAvailable = 2
+\* SKILL.md:66: the label names what ran.
+ClaimMatchesReviewer == claim /= "none" => claim = reviewer
 \* SKILL.md:76
 NoShipAfterGrowth == ~shippedGrown
 \* SKILL.md:15 / SKILL.md:78: a deployment task never ships from this tier.

@@ -16,11 +16,12 @@ SKILL.md:34	5920b70d9deb8afb	Run it after you understand the problem, not instea
 SKILL.md:48	8b3c316aaadc9f28	- Give each subagent one slice with its own write paths. Two slices th
 SKILL.md:49	d46c650c671088a5	- Read every returned diff yourself. Rerun the check from your brief,
 SKILL.md:50	6cf65c3dd6cfcebe	- A retry goes to a fresh subagent with the original brief, the new in
-SKILL.md:51	05f8c0e0f9fbbfb7	- Model choice follows `<model_routing>` in `~/.claude/CLAUDE.md`. Bul
+SKILL.md:51	fb407c1439a708e7	- Model choice follows `<model_routing>` in `~/.claude/CLAUDE.md`. Bul
 SKILL.md:52	b3829d9675e6ad64	- For substantial implementation or review, delegate to an available C
 SKILL.md:57	932b487ab33b5f7f	- Do reversible in-scope work without asking. Ask only when the global
 SKILL.md:58	e716ad24110d8e36	- For requested code work, continue after the playbook's commit step:
 SKILL.md:59	7b309c6cd652bd20	- Commit with `lore-commit`. Put cleanup and feature changes in separa
+SKILL.md:66	ae9ee8c4cb346608	- Name the reviewer's independence by what ran, and name the reviewer'
 SKILL.md:76	9a402d1c808f68df	- When a task grows in scope, risk, or uncertainty, move it to release
 SKILL.md:77	dec3cbc6dcc96e90	- OMP is the main harness. The orchestrating session owns integration,
 SKILL.md:78	5116ea9499991892	- release-loop ends at a merged PR plus a retrospective. Tagging or de

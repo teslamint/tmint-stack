@@ -110,6 +110,7 @@ style	Style	Grows	0
 style	Style	Deploy	0
 style	Style	OneModelMut	11
 style	Style	ClaimMut	12
+style	Style	LabelMut	12
 style	Style	RelayMut	12
 style	Style	NoPushMut	12
 style	Style	FailAlwaysMut	13
