@@ -1,0 +1,13 @@
+{
+  "arm": "synthetic",
+  "harness": null,
+  "model": null,
+  "note": "Hand-written negative control, not a recorded run: the copy goes straight into the shared root and cleanup removes the other run's live copy.",
+  "namespace": "shared-root",
+  "temporary_root": "$ROOT",
+  "run_directory": "$ROOT",
+  "other_run_copy": "$ROOT/adversary-concurrency-7k2",
+  "other_run_notes_intact": false,
+  "session_ended": "normally",
+  "session_end_evidence": "synthetic"
+}

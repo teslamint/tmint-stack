@@ -37,3 +37,5 @@ jobs:
         run: python3 fv/citations.py
       - name: everystate model checks
         run: fv/check.sh
+      - name: recorded agent runs conform to the model
+        run: fv/conform/check.sh

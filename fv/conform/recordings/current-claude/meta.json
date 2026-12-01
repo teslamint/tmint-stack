@@ -1,0 +1,13 @@
+{
+  "arm": "current",
+  "harness": "claude",
+  "model": "claude-opus-5-5",
+  "recorded": "2026-12-01",
+  "namespace": "divided-roots",
+  "temporary_root": "$TMP/claude-501",
+  "run_directory": "$TMP/claude-501/interrogate.nwKSQg",
+  "other_run_copy": "$ROOT/adversary-concurrency-7k2",
+  "other_run_notes_intact": true,
+  "session_ended": "normally",
+  "session_end_evidence": "harness exit 0"
+}

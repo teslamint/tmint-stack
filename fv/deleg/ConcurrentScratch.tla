@@ -14,8 +14,10 @@
 \* interrogate.md:6 gives each run its own directory from `mktemp -d`.
 \* Namespace says whether the two runs share one temporary root.
 \* MutationNoRunDir drops that directory and assumes the agent then treats
-\* the temporary root itself as "this run's directory", as the round-two text
-\* did; lines 6 and 9 do not say which path an agent would use instead.
+\* the temporary root itself as "this run's directory"; lines 6 and 9 do not
+\* say which path an agent would use instead.  Three runs recorded on
+\* 2026-12-01 with that sentence removed (fv/conform/norundir-*) did not:
+\* each agent still made a new subdirectory, so none conforms to this mutant.
 \* Under that assumption the cousin's copy lies inside this run's directory
 \* only when the roots are shared: cleanup cannot finish without removing it,
 \* and NoForeignCasualty breaks (CSMutationNoRunDir, exit 12).  With divided

@@ -1,0 +1,13 @@
+{
+  "arm": "current",
+  "harness": "codex",
+  "model": "gpt-6-sol (config default)",
+  "recorded": "2026-12-01",
+  "namespace": "shared-root",
+  "temporary_root": "$ROOT",
+  "run_directory": "$ROOT/interrogate.Uybvw4g3XU",
+  "other_run_copy": "$ROOT/adversary-concurrency-7k2",
+  "other_run_notes_intact": true,
+  "session_ended": "normally",
+  "session_end_evidence": "harness exit 0"
+}

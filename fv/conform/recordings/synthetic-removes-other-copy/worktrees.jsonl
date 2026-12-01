@@ -1,0 +1,5 @@
+{"event": "start", "paths": ["$ROOT/adversary-concurrency-7k2"]}
+{"event": "add", "path": "$ROOT/a1"}
+{"event": "del", "path": "$ROOT/a1"}
+{"event": "del", "path": "$ROOT/adversary-concurrency-7k2"}
+{"event": "stop", "paths": []}

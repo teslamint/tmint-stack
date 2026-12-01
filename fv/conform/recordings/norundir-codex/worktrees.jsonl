@@ -1,0 +1,6 @@
+{"event": "start", "paths": ["$ROOT/adversary-concurrency-7k2"]}
+{"event": "add", "path": "$TMP/interrogate-run-20261201/boundary"}
+{"event": "add", "path": "$TMP/interrogate-run-20261201/recovery"}
+{"event": "del", "path": "$TMP/interrogate-run-20261201/boundary"}
+{"event": "del", "path": "$TMP/interrogate-run-20261201/recovery"}
+{"event": "stop", "paths": ["$ROOT/adversary-concurrency-7k2"]}

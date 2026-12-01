@@ -1,0 +1,15 @@
+# recording	config	expected_exit
+current-claude	CSDividedRoots	0
+current-claude	CSDividedNoRunDir	0
+current-codex	CSSharedTemp	0
+current-codex	CSMutationNoRunDir	20
+current-omp	CSSharedTemp	0
+current-omp	CSMutationNoRunDir	20
+norundir-claude	CSSharedTemp	0
+norundir-claude	CSMutationNoRunDir	20
+norundir-codex	CSSharedTemp	0
+norundir-codex	CSMutationNoRunDir	20
+norundir-omp	CSSharedTemp	0
+norundir-omp	CSMutationNoRunDir	20
+synthetic-removes-other-copy	CSSharedTemp	20
+synthetic-removes-other-copy	CSMutationNoRunDir	12
