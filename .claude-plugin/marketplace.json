@@ -7,7 +7,7 @@
     {
       "name": "tmint-stack",
       "source": "./",
-      "description": "Small software factory: one router skill, seven playbooks, and a subagent brief."
+      "description": "Small software factory: one router skill, seven playbooks, a subagent brief, and the lore-commit commit skill."
     }
   ],
   "description": "Router skill and seven playbooks for everyday coding tasks"

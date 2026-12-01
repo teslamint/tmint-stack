@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-01
+
+The plugin now ships `lore-commit`, the commit skill that every playbook's commit step names. It moves here from `~/.agents`, so the plugin no longer depends on a skill installed elsewhere.
+
+### Added
+
+- `skills/lore-commit/SKILL.md`: the commit protocol (one concern per commit, the validation gate, explicit staging, and the decision-record message with its `Assisted-by:` trailer). The text is unchanged from `~/.agents` commit `7fdfeea`. It keeps its name and its commit-request trigger, so other skills that name `lore-commit` still find it.
+
 ## [0.2.3] - 2026-12-01
 
 No change to the skill text. This release checks real agent runs against the scratch-cleanup model.
@@ -114,6 +122,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.3.0]: https://github.com/teslamint/tmint-stack/compare/v0.2.3...v0.3.0
 [0.2.3]: https://github.com/teslamint/tmint-stack/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/teslamint/tmint-stack/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/teslamint/tmint-stack/compare/v0.2.0...v0.2.1
