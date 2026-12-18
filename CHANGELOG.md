@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-19
+
+The plugin now ships `reframe`, distilled from pstack's skill of the same name. It runs only when the user invokes it.
+
+### Added
+
+- `skills/reframe/SKILL.md`: separates the readings of an unclear description, gives the expert terms ranked by how much each changes what gets built, borrows terms from neighboring fields with the point where each analogy breaks, and rewrites the description with the new words. Compared with pstack's text (cursor/plugins `9e278fe`), the term count is a ceiling of 10 instead of a fixed 8 to 12; each citation quotes the sentence that uses the term; terms the user already uses get one line; internal terms cite `file:line` or say "no public source"; gaps are questions; requirements the rewrite adds are listed as proposals; and the rewrite goes to router step 1 instead of being the end of the run. `skills/reframe/LICENSE.txt` keeps pstack's MIT notice.
+
 ## [0.5.0] - 2026-12-01
 
 The plugin now ships the three process skills the router names for judgment, verification, and plan review. They move here from `~/.agents`, so the plugin no longer depends on skills installed elsewhere for those steps.
@@ -142,6 +150,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.6.0]: https://github.com/teslamint/tmint-stack/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/teslamint/tmint-stack/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/teslamint/tmint-stack/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/teslamint/tmint-stack/compare/v0.2.3...v0.3.0
