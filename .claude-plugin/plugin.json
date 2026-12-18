@@ -1,6 +1,6 @@
 {
   "name": "tmint-stack",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Small software factory: one router skill, seven playbooks, a subagent brief, five process skills (lore-commit, pr-review-loop, engineering-judgment, implementation-verification, plan-review), and reframe. Hands large or risky work to compound-loop release-loop.",
   "author": {
     "name": "Jaehoon You"

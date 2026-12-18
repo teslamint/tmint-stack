@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.1] - 2026-12-19
+
+### Fixed
+
+- `reframe` kept proposals out of the rewrite only by listing them, so a pilot run in omp still put three proposals (a `webhook-id` header, a 2xx-only success rule, and a dead-letter store) into the goal it handed to the router. Router step 1 does not wait for confirmation, so those proposals would have been built as requirements. The rewrite and the hand-off goal now state only what the user asked for; a proposal enters the goal only when the user names it.
+
 ## [0.6.0] - 2026-12-19
 
 The plugin now ships `reframe`, distilled from pstack's skill of the same name. It runs only when the user invokes it.
@@ -150,6 +156,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.6.1]: https://github.com/teslamint/tmint-stack/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/teslamint/tmint-stack/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/teslamint/tmint-stack/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/teslamint/tmint-stack/compare/v0.3.0...v0.4.0
