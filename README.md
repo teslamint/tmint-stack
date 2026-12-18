@@ -1,6 +1,6 @@
 # tmint-stack
 
-A small software factory for coding agents. It is modeled on [pstack](https://github.com/cursor/plugins/tree/main/pstack), but it has six skills instead of 54.
+A small software factory for coding agents. It is modeled on [pstack](https://github.com/cursor/plugins/tree/main/pstack), but it has seven skills instead of 54.
 
 - `skills/tmint-stack/SKILL.md` is the router. It restates the goal, picks a tier, and picks a playbook.
 - `skills/tmint-stack/playbooks/` has seven playbooks: investigation, bug-fix, feature, refactoring, perf, autonomous-run, and interrogate.
@@ -11,6 +11,7 @@ A small software factory for coding agents. It is modeled on [pstack](https://gi
 - `skills/engineering-judgment/SKILL.md` is the decision lens: ground a change in the real code and contract, test each claim against the artifact, and report what was observed. The router's "Verification" section names it.
 - `skills/implementation-verification/SKILL.md` maps a finished change to its requirements and runs the check that would fail if each claim were false. The router names it for the check before "done".
 - `skills/plan-review/SKILL.md` reviews an existing plan against the repository and the user's goal. The router's "Autonomy and git" section names it.
+- `skills/reframe/SKILL.md` teaches the expert words for what the user is building and rewrites their description with them, listing every requirement the rewrite adds as a proposal. It changes no file and runs only when the user invokes it: `/tmint-stack:reframe` (Claude Code), `$tmint-stack:reframe` (Codex), or `/skill:reframe` (omp). In Codex, use the plugin name: oh-my-claudecode also ships a `reframe` skill, and a plain `$reframe` loaded that one in a pilot run. It is adapted from pstack's `reframe` under the MIT license in `skills/reframe/LICENSE.txt`.
 
 The router also holds the user's working style: autonomy and git, verification, the release-loop hand-off, and reply format. It replaces the former `teslamint-mode` skill.
 
@@ -45,7 +46,7 @@ omp does not load this plugin from the Claude Code plugin cache, so clone the re
 
 ```bash
 git clone https://github.com/teslamint/tmint-stack ~/workspace/tmint-stack
-for s in tmint-stack lore-commit pr-review-loop engineering-judgment implementation-verification plan-review; do
+for s in tmint-stack lore-commit pr-review-loop engineering-judgment implementation-verification plan-review reframe; do
   ln -s ~/workspace/tmint-stack/skills/$s ~/.omp/agent/skills/$s
 done
 ```
