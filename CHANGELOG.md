@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.4] - 2026-12-20
+
+### Added
+
+- `evals/reframe/`: a local regression eval for `reframe`. `run.sh` runs the skill from the working tree on three fixed descriptions (webhook delivery, price fetching, logout) in omp, Claude Code, and Codex, then `grade.py` checks the `GOAL:` line of each reply: no forbidden mechanism or stronger promise, every stated requirement present, and no tracked file changed. `test_grade.py` pins the grader to goals from the 0.6.0 to 0.6.3 pilots. The eval calls models, so CI does not run it.
+
 ## [0.6.3] - 2026-12-19
 
 ### Fixed
@@ -168,6 +174,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.6.4]: https://github.com/teslamint/tmint-stack/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/teslamint/tmint-stack/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/teslamint/tmint-stack/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/teslamint/tmint-stack/compare/v0.6.0...v0.6.1
