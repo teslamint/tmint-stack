@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.3] - 2026-12-19
+
+### Fixed
+
+- `reframe` step 5 gave "the receiver processes each event once" as its example property, which turns the user's "never twice" (at most once) into exactly once. The example now says at most once, and the step keeps a property's strength. The clause table also now checks the other direction: every requirement phrase of the original must have a clause, so the rewrite can no longer drop one. In a 0.6.2 pilot, Codex's goal dropped "reliably".
+
 ## [0.6.2] - 2026-12-19
 
 ### Fixed
@@ -162,6 +168,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.6.3]: https://github.com/teslamint/tmint-stack/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/teslamint/tmint-stack/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/teslamint/tmint-stack/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/teslamint/tmint-stack/compare/v0.5.0...v0.6.0
