@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.2] - 2026-12-19
+
+### Fixed
+
+- `reframe` still let the hand-off goal choose mechanisms. After 0.6.1, the goals from omp and Claude Code required an idempotency key, and Claude Code's also required exponential backoff; the user asked only to retry and never process an event twice. The rewrite now names properties, not ways to get them, and leaves out behavior the code already has. It keeps a vague word such as "reliably" as written when every expert term for it promises more, and asks about the stronger reading instead. A table traces each clause of the rewrite to the original phrase it renames; a clause with no original phrase moves to the proposals.
+
 ## [0.6.1] - 2026-12-19
 
 ### Fixed
@@ -156,6 +162,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.6.2]: https://github.com/teslamint/tmint-stack/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/teslamint/tmint-stack/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/teslamint/tmint-stack/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/teslamint/tmint-stack/compare/v0.4.0...v0.5.0
