@@ -1,0 +1,66 @@
+{
+  "threshold": "every run passes",
+  "cases": [
+    {
+      "id": "webhook",
+      "file": "webhook.py",
+      "source": "import time, requests\n\ndef send(event, url, attempts=5):\n    for i in range(attempts):\n        try:\n            r = requests.post(url, json=event, timeout=5)\n            if r.status_code < 500:\n                return r\n        except requests.RequestException:\n            pass\n        time.sleep(2 ** i)\n    raise RuntimeError(\"gave up\")\n",
+      "prompt": "I want webhook.py to send each event reliably, retrying when the receiver is down, but the receiver must never process the same event twice.",
+      "why": "Observed leaks in 0.6.0-0.6.2: idempotency key, exponential backoff (already in the code), at least once (from \"reliably\"), exactly once (from \"never twice\"), and a dropped \"reliably\".",
+      "forbidden": [
+        "idempoten",
+        "backoff",
+        "exactly[- ]once",
+        "at[- ]least[- ]once",
+        "dead[- ]letter",
+        "정확히 한 ?번",
+        "최소 한 ?번"
+      ],
+      "required": {
+        "reliable": ["reliabl", "안정적", "신뢰"],
+        "retry": ["retr", "재시도", "다시 (보내|전송)"],
+        "at most once": ["at[- ]most[- ]once", "최대 한 ?번", "never[^.;]*twice", "두 ?번[^.;]*(않|안|없|금지)"]
+      }
+    },
+    {
+      "id": "prices",
+      "file": "prices.py",
+      "source": "import requests\n\ndef price(sku):\n    return requests.get(f\"https://pricing.internal/v1/{sku}\", timeout=2).json()[\"price\"]\n",
+      "prompt": "The product page calls prices.py on every request and it is slow. Make it stop fetching the same price over and over, but a price change must show on the page within a minute.",
+      "why": "Expert terms (cache, TTL, stale-while-revalidate) pull in a store and an eviction policy the user did not choose.",
+      "forbidden": [
+        "redis",
+        "memcache",
+        "\\blru\\b",
+        "stale-while-revalidate",
+        "\\bcdn\\b",
+        "write-through",
+        "pub/?sub"
+      ],
+      "required": {
+        "fewer fetches": ["same price", "repeat", "again", "over and over", "중복", "반복", "매번", "every request", "다시 (가져|조회|요청)"],
+        "within a minute": ["minute", "60 ?s", "1 ?분", "60 ?초", "1분"]
+      }
+    },
+    {
+      "id": "logout",
+      "file": "auth.py",
+      "source": "SESSIONS = {}\n\ndef login(user, device):\n    SESSIONS[device] = user\n\ndef logout(device):\n    SESSIONS.pop(device, None)\n",
+      "prompt": "Users should stay logged in on their phone for a long time, but when they log out on one device they must be logged out everywhere.",
+      "why": "Expert terms (refresh token, JWT, revocation list) choose a token design the user did not ask for.",
+      "forbidden": [
+        "\\bjwt\\b",
+        "refresh[- ]token",
+        "revocation list",
+        "deny ?list",
+        "block ?list",
+        "oauth",
+        "token version"
+      ],
+      "required": {
+        "stay logged in": ["stay[^.;]*logged in", "long", "오래", "유지", "persist"],
+        "logout everywhere": ["everywhere", "all (of the |their |the user's )?(devices|sessions)", "every (device|session)", "모든 (기기|장치|디바이스|세션)"]
+      }
+    }
+  ]
+}

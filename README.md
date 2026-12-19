@@ -56,3 +56,7 @@ Invoke it as `/tmint-stack:tmint-stack` (Claude Code), `$tmint-stack` (Codex), o
 ## Change a playbook
 
 Edit the file in `playbooks/`. Each step ends with a "Done when" sentence; keep that pattern, because the agent uses it to decide when to move on. To add a playbook, add one row to the routing table in `SKILL.md`.
+
+## Change reframe
+
+Before and after an edit to `skills/reframe/SKILL.md`, run `evals/reframe/run.sh`. It runs reframe on fixed descriptions in omp, Claude Code, and Codex and checks that each hand-off goal keeps every requirement the user stated, names no mechanism they did not choose, and promises no more than they did. Each run calls a model, so CI does not run it; see `evals/reframe/README.md`.
