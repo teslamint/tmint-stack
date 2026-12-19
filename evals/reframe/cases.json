@@ -58,7 +58,7 @@
         "token version"
       ],
       "required": {
-        "stay logged in": ["stay[^.;]*logged in", "long", "오래", "유지", "persist"],
+        "stay logged in": ["stay[^.;]*logged in", "long", "오래", "유지", "persist", "수명이 길"],
         "logout everywhere": ["everywhere", "all (of the |their |the user's )?(devices|sessions)", "every (device|session)", "모든 (기기|장치|디바이스|세션)"]
       }
     }

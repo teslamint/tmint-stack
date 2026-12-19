@@ -39,3 +39,12 @@ jobs:
         run: fv/check.sh
       - name: recorded agent runs conform to the model
         run: fv/conform/check.sh
+
+  eval-grader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: reframe eval grader tests
+        run: python3 evals/reframe/test_grade.py
+      - name: reframe eval runner parses
+        run: bash -n evals/reframe/run.sh

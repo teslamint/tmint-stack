@@ -24,6 +24,15 @@ Each case in `cases.json` gives a fixture file, the user's description, and two 
 
 A reply also fails when it has no `GOAL:` line or when the run changed a tracked file. The threshold is every reply passing. Three runs per case give a rough rate, not a confidence interval.
 
+## Baselines
+
+| Skill | Runs | Result |
+|---|---|---|
+| v0.6.4 | 1 per case, omp, Claude Code, Codex | 9/9 pass |
+| v0.6.1 (negative control) | 2 per case, Claude Code, Codex | webhook 0/4: at-least-once, backoff, deduplication, dropped "reliably"; prices 4/4; logout 4/4 after the grader learned "수명이 길다" |
+
+The control shows the eval fails a skill version known to leak. prices and logout did not catch v0.6.1, so only the webhook case separates the two versions today.
+
 ## Limits
 
 - The checks are word patterns, so a paraphrase they do not list fails a good reply. Read a failed reply before you change the skill.

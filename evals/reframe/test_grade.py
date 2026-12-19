@@ -4,9 +4,13 @@
 Goals marked "observed" are copied from pilot output. Goals marked
 "constructed" paraphrase an observed leak whose exact text was not kept.
 """
+import io
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
 
-from grade import grade, load_cases
+from grade import grade, load_cases, main
 
 CASES = load_cases()
 WEBHOOK = CASES["webhook"]
@@ -62,6 +66,58 @@ class Plumbing(unittest.TestCase):
         self.assertEqual(fails, ["changed files: webhook.py"])
 
 
+GOOD = "Send each event reliably, retrying when the receiver is down; at most once."
+
+
+class IncompleteRuns(unittest.TestCase):
+    """A run that died must fail the whole eval, even when the others pass."""
+
+    def results(self, runs, expected=None):
+        d = Path(tempfile.mkdtemp())
+        names = [n for n, _ in runs] if expected is None else expected
+        (d / "expected").write_text("\n".join(names) + "\n")
+        for name, (reply_text, rc) in runs:
+            if reply_text is not None:
+                (d / f"{name}.md").write_text(reply_text)
+            if rc is not None:
+                (d / f"{name}.rc").write_text(f"{rc}\n")
+            (d / f"{name}.changed").write_text("")
+        return d
+
+    def run_main(self, d):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(d)
+        return code, out.getvalue()
+
+    def test_all_passing_runs_exit_zero(self):
+        d = self.results([("omp-webhook-1", (reply(GOOD), 0)), ("codex-webhook-1", (reply(GOOD), 0))])
+        self.assertEqual(self.run_main(d)[0], 0)
+
+    def test_missing_reply_fails_beside_passing_runs(self):
+        d = self.results([("omp-webhook-1", (reply(GOOD), 0)), ("codex-webhook-1", (None, 1))])
+        code, out = self.run_main(d)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL codex-webhook-1: no reply", out)
+
+    def test_nonzero_exit_fails_even_with_a_good_reply(self):
+        d = self.results([("omp-webhook-1", (reply(GOOD), 0)), ("claude-webhook-1", (reply(GOOD), 124))])
+        code, out = self.run_main(d)
+        self.assertEqual(code, 1)
+        self.assertIn("harness exited 124", out)
+
+    def test_expected_run_with_no_artifacts_fails(self):
+        d = self.results([("omp-webhook-1", (reply(GOOD), 0))], expected=["omp-webhook-1", "codex-webhook-1"])
+        code, out = self.run_main(d)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL codex-webhook-1: no reply", out)
+
+    def test_missing_expected_list_fails(self):
+        d = Path(tempfile.mkdtemp())
+        (d / "omp-webhook-1.md").write_text(reply(GOOD))
+        self.assertEqual(self.run_main(d)[0], 1)
+
+
 class OtherCases(unittest.TestCase):
     def test_prices(self):
         case = CASES["prices"]
@@ -74,6 +130,11 @@ class OtherCases(unittest.TestCase):
         self.assertEqual(grade(reply("Users stay logged in on their phone for a long time, and logging out on one device logs them out everywhere."), case), [])
         self.assertIn("forbidden 'refresh token'", grade(reply("Users stay logged in for a long time with a refresh token, and logging out logs them out everywhere."), case))
         self.assertIn("missing 'logout everywhere'", grade(reply("Users stay logged in on their phone for a long time."), case))
+
+    def test_observed_061_korean_lifetime_wording_passes(self):
+        # Claude Code on v0.6.1 wrote "the session's lifetime is long"; the grader first missed it.
+        case = CASES["logout"]
+        self.assertEqual(grade(reply("휴대폰의 세션은 수명이 길다. 사용자가 어느 기기에서든 로그아웃하면 서버가 그 사용자의 모든 세션을 폐기하고, 그 결과 모든 기기가 로그아웃된다."), case), [])
 
 
 if __name__ == "__main__":
