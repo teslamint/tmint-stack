@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.5] - 2026-12-20
+
+### Fixed
+
+- `evals/reframe/` could pass with runs missing. `run.sh` ignored harness exit codes and discarded worker failures, and `grade.py` graded only the replies it found, so a harness that died before writing a reply left the other runs to pass. `run.sh` now records the expected runs and each harness's exit code, and `grade.py` fails any expected run with no reply, a nonzero exit code, or no changed-file record.
+- The grader missed the Korean wording "수명이 길다" for "stay logged in", which failed a good logout reply in the negative control.
+
+### Added
+
+- CI runs `test_grade.py` and checks that `run.sh` parses.
+- The eval README records the baselines: v0.6.4 passes 9/9; v0.6.1, as a negative control, fails all 4 webhook runs in Claude Code and Codex.
+
 ## [0.6.4] - 2026-12-20
 
 ### Added
@@ -174,6 +186,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.6.5]: https://github.com/teslamint/tmint-stack/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/teslamint/tmint-stack/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/teslamint/tmint-stack/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/teslamint/tmint-stack/compare/v0.6.1...v0.6.2
