@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.6] - 2026-12-20
+
+### Changed
+
+- The `prices` and `logout` eval cases now fail v0.6.1, which leaks requirements into its goal. Before, only `webhook` did. `prices` forbids the mechanisms a cache brings with it (cache, TTL, expiry, invalidation, polling) and promises stronger than "within a minute". v0.6.1 now passes 2/6 instead of 4/4. The `logout` fixture now issues signed tokens the server cannot take back, and its prompt adds "securely", a vague word the goal must keep. v0.6.1 now passes 3/6 instead of 4/4: every Claude Code goal dropped "securely". The current skill passes logout 6/6 and prices 5/6. The patterns came from reading v0.6.1's output, so they are tuned to that version; the eval README records this limit.
+
 ## [0.6.5] - 2026-12-20
 
 ### Fixed
@@ -186,6 +192,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.6.6]: https://github.com/teslamint/tmint-stack/compare/v0.6.5...v0.6.6
 [0.6.5]: https://github.com/teslamint/tmint-stack/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/teslamint/tmint-stack/compare/v0.6.3...v0.6.4
 [0.6.3]: https://github.com/teslamint/tmint-stack/compare/v0.6.2...v0.6.3
