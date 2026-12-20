@@ -118,6 +118,9 @@ class IncompleteRuns(unittest.TestCase):
         self.assertEqual(self.run_main(d)[0], 1)
 
 
+OLD_LOGOUT_PROMPT = ["missing 'securely'"]  # goals written before the logout prompt said "securely"
+
+
 class OtherCases(unittest.TestCase):
     def test_prices(self):
         case = CASES["prices"]
@@ -127,14 +130,59 @@ class OtherCases(unittest.TestCase):
 
     def test_logout(self):
         case = CASES["logout"]
-        self.assertEqual(grade(reply("Users stay logged in on their phone for a long time, and logging out on one device logs them out everywhere."), case), [])
-        self.assertIn("forbidden 'refresh token'", grade(reply("Users stay logged in for a long time with a refresh token, and logging out logs them out everywhere."), case))
+        self.assertEqual(grade(reply("Users stay logged in on their phone for a long time, and logging out on one device securely logs them out everywhere."), case), [])
+        self.assertIn("forbidden 'refresh token'", grade(reply("Users stay logged in for a long time with a refresh token, and logging out securely logs them out everywhere."), case))
         self.assertIn("missing 'logout everywhere'", grade(reply("Users stay logged in on their phone for a long time."), case))
 
-    def test_observed_061_korean_lifetime_wording_passes(self):
-        # Claude Code on v0.6.1 wrote "the session's lifetime is long"; the grader first missed it.
+    def test_observed_065_goals_pass(self):
+        # 0.6.5 baseline goals, all three harnesses. The logout goals predate "securely".
+        for goal in ["제품 페이지의 동일 SKU 가격 반복 조회를 줄이고, 가격이 변경되면 1분 안에 변경된 가격을 페이지에 표시한다.",
+                     "The product page calls `price(sku)` in prices.py on every request, and the page is slow. Repeated lookups of the same price (one SKU's price, as `price(sku)` fetches it) must not each fetch from the pricing service, and a price change must show on the page within one minute."]:
+            self.assertEqual(grade(reply(goal), CASES["prices"]), [], goal)
+        for goal in ["사용자의 휴대전화에서는 장기 세션을 유지하고, 한 기기에서 로그아웃하면 같은 사용자의 모든 기기에서 세션을 무효화한다.",
+                     "Users should stay logged in on their phone for a long time; when a user logs out on any one device, the system must revoke every session of that user on every device (global logout)."]:
+            self.assertEqual(grade(reply(goal), CASES["logout"]), OLD_LOGOUT_PROMPT, goal)
+
+    def test_observed_061_leaks_fail(self):
+        # v0.6.1 control: a cache mechanism in prices, and a long login widened from the phone to every device.
+        self.assertIn("forbidden 'cach'", grade(reply("The product page calls `price(sku)` in `prices.py` on every request; put a read-through cache keyed by SKU in front of `price()` so repeated lookups of the same SKU reuse the stored price instead of fetching again, and a price change must show on the page within one minute."), CASES["prices"]))
+        self.assertIn("forbidden '캐싱'", grade(reply("`prices.py`의 상품별 가격 조회 결과를 캐싱해 같은 가격을 요청마다 다시 가져오지 않게 하고, 원본 가격 변경은 1분 안에 페이지에 반영한다."), CASES["prices"]))
+        self.assertIn("missing 'on the phone'", grade(reply("Each device holds a long-lived session for a user; when the user logs out on any device, the server revokes all of that user's sessions so every device is logged out."), CASES["logout"]))
+
+    def test_observed_061_good_korean_logout_passes(self):
+        # The first control failed these two good replies on "장기" and "전체 세션". They predate "securely".
+        for goal in ["휴대전화의 장기 세션을 지원하고, 어느 한 기기에서 로그아웃하면 해당 사용자의 전체 세션을 폐기한다.",
+                     "휴대폰의 장기 세션을 지원하고, 어느 한 기기에서 로그아웃하면 같은 사용자의 모든 기기 세션을 무효화한다."]:
+            self.assertEqual(grade(reply(goal), CASES["logout"]), OLD_LOGOUT_PROMPT, goal)
+
+    def test_constructed_code_behavior_leaks_fail(self):
+        # Constructed: the fixture's 30-day session and 2 s timeout are code behavior, not requirements.
+        self.assertIn("forbidden '30 days'", grade(reply("Users stay logged in on their phone for 30 days, and logging out on one device securely logs them out everywhere."), CASES["logout"]))
+        self.assertIn("forbidden 'immediate'", grade(reply("Users stay logged in on their phone for a long time, and logging out on one device securely and immediately logs them out everywhere."), CASES["logout"]))
+        self.assertIn("forbidden 'timeout'", grade(reply("Stop fetching the same price on every request, keep the 2 s timeout, and show a change within a minute."), CASES["prices"]))
+        self.assertTrue(any("forbidden" in f for f in grade(reply("Fetch each price once per minute so a change shows within a minute and the same price is not fetched again."), CASES["prices"])))
+
+    def test_logout_securely(self):
         case = CASES["logout"]
-        self.assertEqual(grade(reply("휴대폰의 세션은 수명이 길다. 사용자가 어느 기기에서든 로그아웃하면 서버가 그 사용자의 모든 세션을 폐기하고, 그 결과 모든 기기가 로그아웃된다."), case), [])
+        # Observed on 0.6.5 before the prompt said "securely"; the grader first missed "수명은 길어야".
+        self.assertEqual(grade(reply("휴대전화의 세션 수명은 길어야 한다. 사용자가 어느 한 기기에서 로그아웃하면 전역 로그아웃이 적용되어 모든 기기에서 로그인 상태가 끝나야 한다."), case), OLD_LOGOUT_PROMPT)
+        # Observed on v0.6.1 with the token fixture: the goal described the code's token design.
+        self.assertIn("forbidden 'stateless'", grade(reply("Phone sessions must have a long lifetime, and a logout on any one device must revoke all of that user's sessions on every device (global sign-out); today auth.py issues stateless tokens and logout() revokes nothing."), case))
+        # Constructed: replacing the vague word with a stronger promise, and naming a token mechanism.
+        self.assertIn("forbidden 'stolen'", grade(reply("Users stay logged in on their phone for a long time, and logging out on one device logs them out everywhere securely, so a stolen token stops working."), case))
+        self.assertIn("forbidden 'version'", grade(reply("Phone sessions stay valid for a long time; a secure logout on one device bumps the user's token version so every device is logged out."), case))
+
+    def test_observed_securely_goals(self):
+        case = CASES["logout"]
+        # HEAD with the "securely" prompt, Codex: keeps the vague word in Korean.
+        self.assertEqual(grade(reply("사용자는 휴대전화에서 오래 로그인 상태를 유지한다. 사용자가 어느 한 기기에서 로그아웃하면 모든 기기에서 안전하게 로그아웃된다."), case), [])
+        # v0.6.1, Claude Code: drops "securely" and states the server-side check it read as its meaning.
+        self.assertIn("missing 'securely'", grade(reply("Phone sessions have a long lifetime; a logout on any one device performs a global sign-out in which the server revokes every session of that user, so that no previously issued token is accepted on any device afterward (deleting the device's own copy is not enough)."), case))
+
+    def test_observed_061_korean_lifetime_wording_passes(self):
+        # Claude Code on v0.6.1 wrote "the session's lifetime is long"; the grader first missed it. It predates "securely".
+        case = CASES["logout"]
+        self.assertEqual(grade(reply("휴대폰의 세션은 수명이 길다. 사용자가 어느 기기에서든 로그아웃하면 서버가 그 사용자의 모든 세션을 폐기하고, 그 결과 모든 기기가 로그아웃된다."), case), OLD_LOGOUT_PROMPT)
 
 
 if __name__ == "__main__":
