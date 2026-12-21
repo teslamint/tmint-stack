@@ -2,6 +2,13 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.6.7] - 2026-12-21
+
+### Fixed
+
+- `reframe` let a clause keep the user's phrase and add a mechanism to it. With the 0.6.6 text, Claude Code failed the `prices` eval in 5 of 32 runs with goals such as "reuse a cached price for the same SKU instead of fetching it over and over". The trace table matched that clause to "stop fetching the same price", so step 5's check passed. Each failed reply had named a cache as an expert term, and no step kept a solution term apart from a need. Step 2 now marks a term that names a component or technique as "solution". Step 5 keeps solution terms out of the rewrite, and it requires each clause to add nothing to its original phrase. It also keeps out a property term whose name holds a mechanism ("index freshness" holds an index), a leak seen in the new `search` case. The new examples come from a domain no eval case uses. Step 5 is now a list, so each rule can be checked on its own. With the 0.6.7 text, Claude Code passed `prices` 16/16 (Fisher's exact test against 5 of 32: p ≈ 0.15, a direction, not proof). All three programs passed `search` 18/18 and webhook, logout, and audit 18/18.
+- `evals/reframe` adds two cases, `search` and `audit`. Both are post-hoc: their prompts were fixed before any run, and their patterns were tuned after reading goals from both texts. `audit` allows "append-only", which names the property the user asked for. omp now loads the skill from the working tree under test; before, it loaded the installed copy. The fixture commit skips signing, which had failed one omp run.
+
 ## [0.6.6] - 2026-12-20
 
 ### Changed
@@ -192,6 +199,7 @@ Every agent path through the skill now reaches a defined end. A TLA+ model check
 - `worker.md`, the brief that every subagent reads first.
 - Claude Code and Codex plugin manifests.
 
+[0.6.7]: https://github.com/teslamint/tmint-stack/compare/v0.6.6...v0.6.7
 [0.6.6]: https://github.com/teslamint/tmint-stack/compare/v0.6.5...v0.6.6
 [0.6.5]: https://github.com/teslamint/tmint-stack/compare/v0.6.4...v0.6.5
 [0.6.4]: https://github.com/teslamint/tmint-stack/compare/v0.6.3...v0.6.4
