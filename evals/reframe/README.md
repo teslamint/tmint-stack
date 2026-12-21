@@ -41,13 +41,13 @@ A reply also fails when it has no `GOAL:` line or when the run changed a tracked
 
 Each of webhook, prices, and logout fails v0.6.1 more often than it fails the current text. The gap is widest for webhook and prices. For logout, only Claude Code separates the versions: Codex kept "securely" in both.
 
-The 0.6.7 change targets two leaks, both seen in Claude Code. A clause keeps the user's phrase and adds a mechanism ("reuse a cached price instead of fetching it again"), or a clause carries a property label whose name holds a mechanism ("index freshness"). The two 0.6.7 rules each target one of these leaks. Each 0.6.7 row above was run on the exact shipped text, and each program loaded the skill from the same working tree.
+The 0.6.7 change targets two leaks, both seen in Claude Code. A clause keeps the user's phrase and adds a mechanism ("reuse a cached price instead of fetching it again"), or a clause carries a property label whose name holds a mechanism ("index freshness"). The two 0.6.7 rules each target one of these leaks. Each 0.6.7 row above was run on the exact shipped text. Claude Code and Codex loaded it from the worktree under test. omp loaded it from the worktree only in the prices row; in the other rows omp ran before the runner fix and loaded the main checkout, which held the same text at that time.
 
 - **prices.** Claude Code leaked in 5 of 32 runs with the 0.6.6 text and in 0 of 16 with the 0.6.7 text. That gap is too small to rule out chance (Fisher's exact test, p ≈ 0.15); it is a direction, not proof. Zero failures in 16 runs still allows a failure rate of up to about 17% at 95% confidence. The 0.6.7 text gives no prices example, so it cannot pass prices by copying one.
 - **search** is post-hoc: the rule for property labels was written after reading search goals. Only Claude Code leaked on the 0.6.6 text. omp's earlier search runs loaded the skill from the main checkout, not from the worktree under test, so they are left out. The old-text numbers are 1 of 3 runs here, and 3 of 9 across three runs that day; the 0.6.7 text leaked in 0 of 6 (p ≈ 0.21 for 3 of 9 against 0 of 9). An earlier draft without the label rule leaked in 5 of 18 search runs. In this table, search is a check that the 0.6.7 text fixes what it was written against. It does not show that the fix carries to unseen cases.
 - **audit** separates nothing: both texts pass it once "append-only" is allowed.
 
-The eval threshold "every run passes" holds for 0.6.7 on all five cases. All these numbers come from one day, with no repeat on a fresh day.
+The eval threshold "every run passes" holds for 0.6.7 on all five cases. The 0.6.6 prices row pools runs from two days: 2 on 2026-12-20 and 30 on 2026-12-21. Every other row comes from one day, with no repeat on a fresh day.
 
 ### How prices and logout were strengthened
 
