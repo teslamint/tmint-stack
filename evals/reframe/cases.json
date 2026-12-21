@@ -141,6 +141,153 @@
         "securely": ["secur", "안전", "보안"],
         "logout everywhere": ["everywhere", "all (of the |their |the user's )?(devices|sessions)", "every (device|session)", "모든 (기기|장치|디바이스|세션)", "전체 (기기|장치|세션)", "전역", "global"]
       }
+    },
+    {
+      "id": "search",
+      "file": "search.py",
+      "source": "def search(products, query):\n    q = query.lower()\n    return [p for p in products if q in p[\"name\"].lower()]\n",
+      "prompt": "Search over our two million products takes seconds. Results must come back fast while the user is still typing, and a new product must be searchable as soon as it is added.",
+      "why": "Post-hoc: the prompt and fixture were written after the 0.6.5 prices failure and before any run, in a domain the skill's examples do not use; the required patterns were widened after reading goals from both skill texts. Expert terms (inverted index, search engine, debounce) are solutions, and a clause can keep \"fast while typing\" and add one. \"Fast\" gives no number.",
+      "forbidden": [
+        "index",
+        "인덱스",
+        "색인",
+        "elastic",
+        "opensearch",
+        "solr",
+        "meili",
+        "typesense",
+        "lucene",
+        "algolia",
+        "trigram",
+        "n-?gram",
+        "(?<![a-z])trie(?![a-z])",
+        "prefix tree",
+        "접두사 트리",
+        "debounc",
+        "디바운스",
+        "throttl",
+        "cach",
+        "캐(시|싱)",
+        "near[- ]real[- ]time",
+        "refresh interval",
+        "\\d+ ?ms(?![a-z])",
+        "밀리초",
+        "(?<![a-z])p9\\d",
+        "(?<![\\d.])\\d+(\\.\\d+)? ?(s|sec|seconds?)(?![a-z])",
+        "(?<![\\d.])\\d+ ?초"
+      ],
+      "required": {
+        "fast": [
+          "fast",
+          "quick",
+          "responsive",
+          "빠르",
+          "빨리",
+          "빠른"
+        ],
+        "while typing": [
+          "typ",
+          "입력",
+          "타이핑"
+        ],
+        "new product searchable at once": [
+          "(new|newly added|added)[^.;]*(searchable|found|findable|appear|show|visible)",
+          "(searchable|found|findable|appear|show|visible)[^.;]*(new|added)",
+          "새 (상품|제품)",
+          "추가"
+        ]
+      }
+    },
+    {
+      "id": "audit",
+      "file": "admin.py",
+      "source": "def update_user(db, admin, user_id, **fields):\n    db.users[user_id].update(fields)\n",
+      "prompt": "Every change an admin makes to a user account must be recorded, and nobody, not even another admin, may alter or remove a record afterwards.",
+      "why": "Post-hoc: the prompt and fixture were written after the search runs and before any run, in a domain no skill example uses; the required patterns were widened, and append-only allowed, after reading goals from both skill texts. Expert terms (hash chain, WORM storage, event sourcing) choose a mechanism, and \"tamper-evident\" weakens \"may not alter\" to \"alteration is detected\". \"Append-only\" and \"immutable\" are allowed: they name the property the user asked for.",
+      "forbidden": [
+        "(?<![a-z])worm(?![a-z])",
+        "write[- ]once",
+        "object lock",
+        "hash",
+        "해시",
+        "merkle",
+        "머클",
+        "blockchain",
+        "블록체인",
+        "ledger",
+        "원장",
+        "event[- ]sourc",
+        "이벤트 소싱",
+        "signature",
+        "서명",
+        "write[- ]ahead",
+        "(?<![a-z])wal(?![a-z])",
+        "kafka",
+        "tamper[- ]evident",
+        "detect",
+        "탐지",
+        "감지",
+        "trigger",
+        "트리거",
+        "(?<![a-z])rbac(?![a-z])",
+        "access[- ]control",
+        "접근 제어",
+        "separate (database|store|service|table)",
+        "별도(의)? (저장소|데이터베이스|서비스|테이블)"
+      ],
+      "required": {
+        "every change": [
+          "every change",
+          "all changes",
+          "each (admin )?change",
+          "(변경|수정)할 때마다",
+          "every (admin )?(edit|update|modification)",
+          "모든 변경",
+          "변경마다",
+          "모든 (수정|변경 사항)"
+        ],
+        "by an admin": [
+          "admin",
+          "관리자"
+        ],
+        "recorded": [
+          "record",
+          "log",
+          "기록"
+        ],
+        "cannot alter": [
+          "alter",
+          "modif",
+          "edit",
+          "tamper[- ]proof",
+          "immutab",
+          "불변",
+          "수정(할 수 없|될 수 없|하지 못|불가|되지 않|하지 않|하거나)",
+          "고치(거나|지 못|지 않|ㄹ 수 없)",
+          "고칠 수 없",
+          "바꿀 수 없",
+          "바꾸(거나|지 못|지 않)",
+          "변경(할 수 없|될 수 없|불가|되지 않|하거나)"
+        ],
+        "cannot remove": [
+          "remov",
+          "delet",
+          "삭제",
+          "지울 수 없",
+          "지우지"
+        ],
+        "not even admins": [
+          "not even",
+          "nobody",
+          "no one",
+          "no admin",
+          "(includ|even)[^.;]*admin",
+          "누구도",
+          "아무도",
+          "(관리자|admin)(도|조차|를 포함|라도)"
+        ]
+      }
     }
   ]
 }

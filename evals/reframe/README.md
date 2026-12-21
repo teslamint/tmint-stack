@@ -28,13 +28,26 @@ A reply also fails when it has no `GOAL:` line or when the run changed a tracked
 
 | Skill | Case | Runs | Result |
 |---|---|---|---|
-| HEAD (0.6.5 text) | webhook, prices | 2 per case, omp, Claude Code, Codex | webhook 6/6; prices 5/6 (one Claude Code goal said "reuse a cached price") |
-| HEAD (0.6.5 text) | logout | 2, omp, Claude Code, Codex | 6/6 |
+| 0.6.7 text | prices | 16, Claude Code; 3 each, omp, Codex | 22/22 |
+| 0.6.7 text | search | 6 each, omp, Claude Code, Codex | 18/18 |
+| 0.6.7 text | webhook, logout, audit | 2 per case, omp, Claude Code, Codex | 18/18 |
+| 0.6.6 text | prices | 32, Claude Code | 27/32 (5 goals said to cache the price) |
+| 0.6.6 text | search | 3, Claude Code | 2/3 (1 goal said "index freshness") |
+| 0.6.5 text | webhook, prices | 2 per case, omp, Claude Code, Codex | webhook 6/6; prices 5/6 (one Claude Code goal said "reuse a cached price") |
+| 0.6.5 text | logout | 2, omp, Claude Code, Codex | 6/6 |
 | v0.6.1 (negative control) | webhook | 2, Claude Code, Codex | 0/4: at-least-once, backoff, deduplication, dropped "reliably" |
 | v0.6.1 (negative control) | prices | 3, Claude Code, Codex | 1/6: 5 goals named a cache, 2 of them a TTL and 1 an expiry |
 | v0.6.1 (negative control) | logout | 3, Claude Code, Codex | 3/6: every Claude Code goal dropped "securely" and named a server-side token check instead |
 
-Each case now fails v0.6.1 more often than it fails HEAD. The gap is widest for webhook and prices. For logout, only Claude Code separates the versions: Codex kept "securely" in both. HEAD failed one prices run, so the threshold "every run passes" is not met yet. Those numbers came from a single comparison each, with no repeat on a fresh day.
+Each of webhook, prices, and logout fails v0.6.1 more often than it fails the current text. The gap is widest for webhook and prices. For logout, only Claude Code separates the versions: Codex kept "securely" in both.
+
+The 0.6.7 change targets two leaks, both seen in Claude Code. A clause keeps the user's phrase and adds a mechanism ("reuse a cached price instead of fetching it again"), or a clause carries a property label whose name holds a mechanism ("index freshness"). The two 0.6.7 rules each target one of these leaks. Each 0.6.7 row above was run on the exact shipped text, and each program loaded the skill from the same working tree.
+
+- **prices.** Claude Code leaked in 5 of 32 runs with the 0.6.6 text and in 0 of 16 with the 0.6.7 text. That gap is too small to rule out chance (Fisher's exact test, p ≈ 0.15); it is a direction, not proof. Zero failures in 16 runs still allows a failure rate of up to about 17% at 95% confidence. The 0.6.7 text gives no prices example, so it cannot pass prices by copying one.
+- **search** is post-hoc: the rule for property labels was written after reading search goals. Only Claude Code leaked on the 0.6.6 text. omp's earlier search runs loaded the skill from the main checkout, not from the worktree under test, so they are left out. The old-text numbers are 1 of 3 runs here, and 3 of 9 across three runs that day; the 0.6.7 text leaked in 0 of 6 (p ≈ 0.21 for 3 of 9 against 0 of 9). An earlier draft without the label rule leaked in 5 of 18 search runs. In this table, search is a check that the 0.6.7 text fixes what it was written against. It does not show that the fix carries to unseen cases.
+- **audit** separates nothing: both texts pass it once "append-only" is allowed.
+
+The eval threshold "every run passes" holds for 0.6.7 on all five cases. All these numbers come from one day, with no repeat on a fresh day.
 
 ### How prices and logout were strengthened
 
@@ -44,6 +57,15 @@ The first control passed v0.6.1 on prices 4/4 and logout 4/4, so the two cases w
 - **logout.** The first fixture kept sessions in a dict, so logging out everywhere needed no new mechanism. The fixture now issues signed tokens the server cannot take back, and the prompt adds the vague word "securely". v0.6.1 still kept the token design out of the goal, but Claude Code dropped "securely" in all 3 runs and wrote the server-side check it read the word as. The token change alone did not separate the versions: v0.6.1 passed 5/6 with it.
 
 Because these patterns were chosen after reading v0.6.1's output, they are tuned to that version. A new skill version that leaks in a different way can still pass. Add a case, not a pattern, when a new leak appears.
+
+### search and audit
+
+Both cases are post-hoc. Their prompts and fixtures were fixed before any run on them. Their patterns were changed after reading goals from both skill texts, to fix false failures found by reading every failed reply:
+
+- **audit** forbade "append-only". "Append-only" names the property the user asked for (no record is altered or removed), so it is allowed now. "Hash chain", "WORM", "event sourcing", and "tamper-evident" stay forbidden. "Tamper-evident" detects a change but does not stop it, which is weaker than what the user asked for.
+- **Both cases** missed Korean and English wordings for required phrases ("고치거나", "바꾸거나", "변경하거나", "변경할 때마다", "타이핑", "findable", "visible"). Each missed wording is now a test in `test_grade.py`.
+
+After these fixes, every remaining failure on the two cases is a goal that names an index. A new case written before any run, with patterns fixed before grading, is still needed to test the 0.6.7 rules on unseen input.
 
 ## Limits
 

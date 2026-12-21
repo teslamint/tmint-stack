@@ -23,10 +23,10 @@ pathlib.Path(sys.argv[3], "PROMPT").write_text(case["prompt"])
 EOF
   prompt="$(cat "$dir/PROMPT") $suffix"; rm "$dir/PROMPT"
   git -C "$dir" init -q && git -C "$dir" add -A
-  git -C "$dir" -c user.email=eval@example.invalid -c user.name=eval commit -qm fixture
+  git -C "$dir" -c user.email=eval@example.invalid -c user.name=eval -c commit.gpgsign=false commit -qm fixture
   reply="$out/$h-$id-$n.md"
   case $h in
-    omp) (set -o pipefail; cd "$dir" && timeout 1200 omp -p --mode json --no-session --approval-mode=yolo "/skill:reframe $prompt" </dev/null 2>/dev/null \
+    omp) (set -o pipefail; cd "$dir" && timeout 1200 omp -p --mode json --no-session --approval-mode=yolo "Read $repo/skills/reframe/SKILL.md and follow it for this task. $prompt" </dev/null 2>/dev/null \
            | jq -r 'select(.type=="message_end" and .message.role=="assistant") | .message.content[]? | select(.type=="text") | .text' > "$reply") ;;
     claude) (cd "$dir" && timeout 1200 claude -p --no-session-persistence "/tmint-stack:reframe $prompt" --plugin-dir "$repo" --allowedTools 'Read,Glob,Grep,Skill' > "$reply" 2>&1) ;;
     codex) timeout 1200 codex exec -s read-only --skip-git-repo-check -C "$dir" -o "$reply" \

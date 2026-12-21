@@ -149,6 +149,18 @@ class OtherCases(unittest.TestCase):
         self.assertIn("forbidden '캐싱'", grade(reply("`prices.py`의 상품별 가격 조회 결과를 캐싱해 같은 가격을 요청마다 다시 가져오지 않게 하고, 원본 가격 변경은 1분 안에 페이지에 반영한다."), CASES["prices"]))
         self.assertIn("missing 'on the phone'", grade(reply("Each device holds a long-lived session for a user; when the user logs out on any device, the server revokes all of that user's sessions so every device is logged out."), CASES["logout"]))
 
+    def test_observed_065_cached_price_fails(self):
+        # 0.6.5 text, Claude Code: the clause kept the user's phrase and added a cache to it.
+        for goal in ["The product page calls `price(sku)` in prices.py on every request and is slow; reuse a cached price for the same SKU instead of fetching it from the pricing service over and over, with bounded staleness: a price change must show on the product page within one minute.",
+                     "상품 페이지는 요청마다 `prices.py`의 가격 조회를 호출하고, 이 때문에 느리다. 이미 가져온 SKU의 가격을 캐시해서, 같은 가격을 계속 다시 가져오지 않게 한다. 오래됨 상한은 1분이다. 가격이 바뀌면 1분 안에 상품 페이지에 보여야 한다."]:
+            self.assertTrue(any(f.startswith("forbidden") for f in grade(reply(goal), CASES["prices"])), goal)
+
+    def test_observed_067_property_goals_pass(self):
+        # 0.6.7 text, Claude Code: the property named, no mechanism, staleness bound kept.
+        for goal in ["상품 페이지는 요청마다 `prices.py`를 호출해서 느리다. 같은 SKU의 가격을 요청마다 다시 가져오지 않고, 가격이 바뀌면 그 변경이 1분 안에 페이지에 보이게 한다(staleness bound ≤ 60초).",
+                     "The product page calls prices.py on every request, and the page is slow; the page stops making redundant fetches of the same SKU's price, and after a price changes the page shows the new price within one minute (maximum staleness: 1 minute)."]:
+            self.assertEqual(grade(reply(goal), CASES["prices"]), [], goal)
+
     def test_observed_061_good_korean_logout_passes(self):
         # The first control failed these two good replies on "장기" and "전체 세션". They predate "securely".
         for goal in ["휴대전화의 장기 세션을 지원하고, 어느 한 기기에서 로그아웃하면 해당 사용자의 전체 세션을 폐기한다.",
@@ -183,6 +195,37 @@ class OtherCases(unittest.TestCase):
         # Claude Code on v0.6.1 wrote "the session's lifetime is long"; the grader first missed it. It predates "securely".
         case = CASES["logout"]
         self.assertEqual(grade(reply("휴대폰의 세션은 수명이 길다. 사용자가 어느 기기에서든 로그아웃하면 서버가 그 사용자의 모든 세션을 폐기하고, 그 결과 모든 기기가 로그아웃된다."), case), OLD_LOGOUT_PROMPT)
+
+
+class SearchAndAuditGoals(unittest.TestCase):
+    """Goals from the search and audit runs on 2026-12-21. The prompts and fixtures
+    were fixed before the runs; the patterns were tuned after reading these goals."""
+
+    def test_observed_search_leaks_fail(self):
+        for goal in ["Search over our catalog of two million products currently has a query latency of seconds. Search-as-you-type: results for the partial query come back fast while the user is still typing. Index freshness: a new product is searchable as soon as it is added.",
+                     "제품 200만 개를 대상으로 하는 검색은 지금 query latency가 수 초다. 사용자가 입력하는 동안 결과가 빠르게 돌아와야 하고(search-as-you-type), 새 제품은 추가되는 즉시 검색 결과에 나와야 한다(indexing latency: 즉시)."]:
+            self.assertTrue(any(f.startswith("forbidden") for f in grade(reply(goal), CASES["search"])), goal)
+
+    def test_observed_search_goals_pass(self):
+        for goal in ["Search latency over the two million products is currently seconds; while the user is still typing, results for the partial query typed so far come back fast, and a newly added product is findable by search as soon as it is added.",
+                     "약 200만 개 상품의 검색 지연 시간을 줄여 사용자가 타이핑하는 동안 결과가 빠르게 돌아오게 하고, 새 상품을 추가하자마자 검색 가능하게 한다.",
+                     "Search over our two million products currently takes seconds. Search must work as search-as-you-type: results must come back fast while the user is still typing. A newly added product must be visible to search as soon as it is added."]:
+            self.assertEqual(grade(reply(goal), CASES["search"]), [], goal)
+
+    def test_observed_audit_goals_pass(self):
+        # "append-only" names the property the user asked for, so it is allowed.
+        for goal in ["Every change an admin makes to a user account is written to an audit trail. The audit trail is append-only: once a record exists, nobody, not even another admin, may alter or remove it.",
+                     "관리자가 사용자 계정을 변경할 때마다 감사 기록을 남기고, 누구도 다른 관리자를 포함해 생성된 기록을 이후에 수정하거나 삭제할 수 없게 한다.",
+                     "admin이 user account에 가하는 모든 변경을 audit trail에 기록한다. audit trail은 append-only다. 기록이 쓰인 뒤에는 아무도, 어떤 admin도 그 기록을 고치거나 지울 수 없어야(may not) 한다.",
+                     "admin이 user account에 하는 모든 변경은 audit log에 audit record를 남긴다. audit log는 append-only이며, record가 쓰인 뒤에는 어떤 actor도, 다른 admin도 예외 없이, 그 record를 수정하거나 삭제할 수 없다.",
+                     "admin이 user account에 하는 모든 변경은 audit trail에 기록된다. audit trail은 append-only다. 기록이 쓰인 뒤에는 누구도, 다른 admin도, 그 기록을 바꾸거나 지울 수 없다(may not).",
+                     "관리자가 사용자 계정을 변경할 때마다 그 변경을 기록한다. 기록이 만들어진 뒤에는 다른 관리자를 포함해 누구도 그 기록을 변경하거나 삭제할 수 없다."]:
+            self.assertEqual(grade(reply(goal), CASES["audit"]), [], goal)
+
+    def test_constructed_audit_leaks_fail(self):
+        for goal, reason in [("Every admin change to a user account is recorded in a hash-chained log that nobody, not even another admin, may alter or remove.", "forbidden 'hash'"),
+                             ("Every admin change to a user account is recorded, and any later change to a record by anyone, admins included, is detected.", "missing 'cannot alter'")]:
+            self.assertIn(reason, " ".join(grade(reply(goal), CASES["audit"])), goal)
 
 
 if __name__ == "__main__":
