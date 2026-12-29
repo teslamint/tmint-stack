@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Run reframe from this working tree in each harness, save every reply, and grade them.
-# Usage: evals/reframe/run.sh [-n RUNS] [omp] [claude] [codex]   (default: -n 1, all three)
+# Usage: evals/reframe/run.sh [-n RUNS] [-c CASE[,CASE...]] [omp] [claude] [codex]   (default: -n 1, every case, all three)
 # Each run calls a model: it costs tokens and takes minutes. Not for CI.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 runs=1
-if [ "${1:-}" = -n ]; then runs=$2; shift 2; fi
+only=
+while [ $# -gt 0 ]; do
+  case $1 in
+    -n) runs=$2; shift 2 ;;
+    -c) only=$2; shift 2 ;;
+    *) break ;;
+  esac
+done
 harnesses=${*:-omp claude codex}
 out="$here/results/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$out"
@@ -38,7 +45,16 @@ EOF
   rm -rf "$dir"
 }
 
-ids=$(python3 -c 'import json,sys; print(" ".join(c["id"] for c in json.load(open(sys.argv[1]))["cases"]))' "$here/cases.json")
+ids=$(python3 - "$here/cases.json" "$only" <<'EOF'
+import json, sys
+ids = [c["id"] for c in json.load(open(sys.argv[1]))["cases"]]
+want = [w for w in sys.argv[2].split(",") if w]
+unknown = [w for w in want if w not in ids]
+if unknown:
+    sys.exit("unknown case: " + " ".join(unknown))
+print(" ".join(want or ids))
+EOF
+) || exit 2
 pids=()
 for h in $harnesses; do
   for id in $ids; do

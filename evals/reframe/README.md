@@ -9,6 +9,7 @@ Run this before you change `skills/reframe/SKILL.md`, to get a baseline, and aga
 ```bash
 evals/reframe/run.sh              # one run per case in omp, Claude Code, and Codex
 evals/reframe/run.sh -n 3 codex   # three runs per case, Codex only
+evals/reframe/run.sh -c upload    # only the upload case, in all three harnesses
 ```
 
 Each run calls a model, so it costs tokens and takes minutes. CI does not run it. `run.sh` loads the skill from this working tree, not from an installed plugin. Replies go to `results/<timestamp>/`, which git ignores.
@@ -93,6 +94,28 @@ I read all 24 goals. None names a chunk, an offset, a checksum, or any other for
 The decision rule did not name this outcome (0.6.7 12/12, 0.6.6 failing on `missing` only). It is closest to *inconclusive*, because *supported* needs the old text to leak, and it did not. So this case shows that 0.6.7 did not leak on unseen input in 12 runs. It does not show that the 0.6.7 rules carry over, because the 0.6.6 rules already kept this case clean. The patterns stay frozen; the "byte-identical" wording is not added.
 
 The run was also too small to separate the texts. The 0.6.6 text leaked only in Claude Code, in 5 of 32 prices runs. At that rate, 4 Claude Code runs all come out clean about half the time (0.84⁴ ≈ 0.50), even with no change at all. A case that can test the 0.6.7 rules needs an old-text leak rate high enough to show up in the planned runs, or more runs.
+
+### Screen, then confirm (pre-registered)
+
+This experiment looks for a case where the 0.6.6 text leaks often, then tests the 0.6.7 text on it with fresh runs. The four candidates (`photos`, `cells`, `alerts`, `support`), their patterns, and every rule below were committed before any run on them. No candidate shares its domain with a skill text or another case. No `forbidden` pattern matches either skill text or the candidate's own prompt.
+
+A *leak* is a run whose `GOAL:` line has a `forbidden` match that names a mechanism or a stronger promise when read. A run with a leak and a `missing` failure counts as a leak. A `missing` failure alone is not a leak; it is reported beside the leak counts. The *grader count* counts every run with a `forbidden` match, before reading.
+
+Reading is blind. Before I read, a script copies every matched goal into one file in random order, with no harness, text, or run name. The key that maps each line back stays in a separate file until every line is judged.
+
+- **Freeze.** No pattern, prompt, fixture, or skill text changes from this commit to the end of the confirmation.
+- **Screen.** Only the 0.6.6 text runs, in Claude Code, 8 times per candidate. Claude Code is the only harness where the 0.6.6 text leaked before. The 0.6.7 text sees no candidate before the confirmation.
+- **Select.** Pick the candidate with the most leaks. It needs at least 3 of 8. Break a tie by this order: photos, cells, alerts, support. When no candidate reaches 3 of 8, stop and report that none was found. Screening runs are not reused, because the winner's screened rate overstates its true rate.
+- **Confirm.** Run the selected case with fresh runs: Claude Code 16 times on each text, from detached worktrees that hold each tag's skill text and this commit's `evals/reframe`. Run omp and Codex 4 times on each text as a secondary result that does not enter the decision.
+- **Failures that are not leaks.** Rerun once a run that leaves no reply, exits nonzero, or times out. When it fails again, exclude it from both counts and report it. A reply with no `GOAL:` line counts as a run without a leak, and is reported.
+- **Decision**, on Claude Code leaks after blind reading: 0.6.6 has *a* of 16, 0.6.7 has *b* of 16. *p* is the one-sided Fisher exact test that 0.6.7 leaks less.
+  - *Supported:* b < a and p < 0.05, and the grader counts also give p < 0.05.
+  - *Not supported:* b ≥ a.
+  - *Inconclusive:* any other outcome.
+- **Power.** When the true 0.6.6 rate is 0.4 and the 0.6.7 rate is 0, 16 runs per text reach p < 0.05 in about 84% of experiments; at 0.3, about 54%. A screen of 8 runs finds a case with a true rate of 0.4 about 68% of the time.
+- **Limit.** *Supported* means the 0.6.7 rules held on one unseen case in Claude Code. It does not cover omp or Codex, and the screen picks a case that the 0.6.6 text handles badly.
+
+`claude --plugin-dir` loads the worktree's skill text over the installed plugin: a probe in a v0.6.6 worktree answered that step 2 has no "solution" item, and in a v0.6.7 worktree that it has one.
 
 ## Limits
 

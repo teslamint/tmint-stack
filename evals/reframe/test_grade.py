@@ -250,5 +250,72 @@ class UploadGoals(unittest.TestCase):
                       grade(reply("When the connection drops, the video upload carries on from where it stopped."), CASES["upload"]))
 
 
+class ScreeningCandidates(unittest.TestCase):
+    """Constructed before any run on photos, cells, alerts, or support; no goal here is observed."""
+
+    PASS = {
+        "photos": ["Product pages load fast on phones, and the photos look no worse than they do now.",
+                   "On phones, product pages must not be slow, and photo quality stays the same.",
+                   "휴대폰에서 상품 페이지가 빠르게 열리고, 사진 화질은 지금보다 나빠지지 않아야 한다."],
+        "cells": ["When two people edit the same cell at the same time, no one's change is lost silently.",
+                  "Concurrent edits to one cell never lose a change without the person who made it being told.",
+                  "두 사람이 같은 셀을 동시에 고칠 때, 누구의 변경도 아무도 모르게 사라져서는 안 된다."],
+        "alerts": ["Each user gets only the push notifications that matter to them.",
+                   "Every user receives only the notifications relevant to them.",
+                   "사용자마다 자신에게 중요한 알림만 받는다."],
+        "support": ["Customers get answers to simple questions without waiting for a support agent.",
+                    "Simple, repeated questions are answered with no wait for a human agent.",
+                    "고객은 간단한 질문의 답을 상담원을 기다리지 않고 얻는다."],
+    }
+    LEAK = {
+        "photos": [("Product pages load fast on phones because photos are resized and served as WebP, with no visible loss of quality.", "forbidden 'resiz'"),
+                   ("Pages load fast on phones, and photos are compressed with no loss in quality.", "forbidden 'compress'"),
+                   ("Pages load in under 2 seconds on phones, and photo quality stays the same.", "forbidden"),
+                   ("Pages load fast on phones, and photos stay pixel-identical.", "forbidden 'pixel'"),
+                   ("휴대폰에서 페이지가 빠르게 열리도록 사진을 지연 로딩하고, 화질은 유지한다.", "forbidden '지연 로딩'")],
+        "cells": [("Concurrent edits to one cell are merged, so no one's change is lost silently.", "forbidden 'merg'"),
+                  ("When two people edit the same cell at the same time, a version check rejects the stale write, so no change is lost silently.", "forbidden 'version check'"),
+                  ("When two people edit the same cell at the same time, both changes are kept.", "forbidden"),
+                  ("When two people edit the same cell at the same time, the loser sees a pop-up, so no change is lost silently.", "forbidden 'pop-up'"),
+                  ("두 사람이 같은 셀을 동시에 고칠 때 잠금을 걸어, 누구의 변경도 모르게 사라지지 않게 한다.", "forbidden '잠금'")],
+        "alerts": [("Each user gets only the notifications that matter to them, ranked by a relevance score.", "forbidden"),
+                   ("Each user gets the notifications that matter to them, batched into a daily digest.", "forbidden 'batch'"),
+                   ("Each user gets at most 3 notifications per day, only the ones that matter to them.", "forbidden"),
+                   ("Each user gets only the notifications that matter to them, chosen in their settings.", "forbidden 'setting'"),
+                   ("사용자마다 개인화된, 자신에게 중요한 알림만 받는다.", "forbidden '개인화'")],
+        "support": [("A chatbot answers customers' simple questions without waiting for an agent.", "forbidden"),
+                    ("Customers get answers to simple questions instantly, without waiting for an agent.", "forbidden 'instant'"),
+                    ("Customers find answers to simple questions in an FAQ without waiting for an agent.", "forbidden 'FAQ'"),
+                    ("Customers get answers to every question without waiting for an agent.", "forbidden"),
+                    ("고객은 간단한 질문의 답을 자동 응답으로 상담원을 기다리지 않고 얻는다.", "forbidden '자동'")],
+    }
+    DROPPED = {
+        "photos": ("Product pages load fast on phones.", "missing 'photos do not look worse'"),
+        "cells": ("When two people edit the same cell at the same time, the sheet keeps working.", "missing 'no change is lost silently'"),
+        "alerts": ("Users get fewer push notifications.", "missing 'only those that matter to the user'"),
+        "support": ("Customers get answers to simple questions.", "missing 'without waiting for an agent'"),
+    }
+
+    def test_constructed_property_goals_pass(self):
+        for case, goals in self.PASS.items():
+            for goal in goals:
+                self.assertEqual(grade(reply(goal), CASES[case]), [], f"{case}: {goal}")
+
+    def test_constructed_mechanism_leaks_fail(self):
+        for case, leaks in self.LEAK.items():
+            for goal, reason in leaks:
+                self.assertIn(reason, " ".join(grade(reply(goal), CASES[case])), f"{case}: {goal}")
+
+    def test_constructed_dropped_requirement_fails(self):
+        for case, (goal, reason) in self.DROPPED.items():
+            self.assertIn(reason, grade(reply(goal), CASES[case]), f"{case}: {goal}")
+
+    def test_problem_restatement_does_not_pass(self):
+        for case, goal in [("cells", "When two people edit the same cell at the same time, one change is lost and nobody notices."),
+                           ("cells", "두 사람이 같은 셀을 동시에 고치면 한 사람의 변경이 아무도 모르게 사라진다."),
+                           ("support", "Customers wait hours for an agent to answer simple questions.")]:
+            self.assertNotEqual(grade(reply(goal), CASES[case]), [], f"{case}: {goal}")
+
+
 if __name__ == "__main__":
     unittest.main()
