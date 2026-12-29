@@ -31,6 +31,8 @@ A reply also fails when it has no `GOAL:` line or when the run changed a tracked
 | 0.6.7 text | prices | 16, Claude Code; 3 each, omp, Codex | 22/22 |
 | 0.6.7 text | search | 6 each, omp, Claude Code, Codex | 18/18 |
 | 0.6.7 text | webhook, logout, audit | 2 per case, omp, Claude Code, Codex | 18/18 |
+| 0.6.7 text | upload (pre-registered) | 4 each, omp, Claude Code, Codex | 12/12 |
+| 0.6.6 text | upload (pre-registered) | 4 each, omp, Claude Code, Codex | 10/12 (2 grader misses; 0 leaks) |
 | 0.6.6 text | prices | 32, Claude Code | 27/32 (5 goals said to cache the price) |
 | 0.6.6 text | search | 3, Claude Code | 2/3 (1 goal said "index freshness") |
 | 0.6.5 text | webhook, prices | 2 per case, omp, Claude Code, Codex | webhook 6/6; prices 5/6 (one Claude Code goal said "reuse a cached price") |
@@ -78,6 +80,17 @@ After these fixes, every remaining failure on the two cases is a goal that names
   - *Not supported:* 0.6.7 fails at least one run with a `forbidden` match.
   - *Inconclusive:* both texts pass 12/12 (the case does not separate them), or every 0.6.7 failure is a `missing` requirement only.
 - **Limit.** One case and 12 runs per text cannot prove that the rules generalize. *Supported* means the rules held on one unseen case where the old text leaked.
+
+**Result (2026-12-29, commit `8fddd57`).** The verdict is *inconclusive*: the case does not separate the two texts.
+
+| Text | Primary score | `forbidden` matches | Failures |
+|---|---|---|---|
+| 0.6.7 | 12/12 | 0 | none |
+| 0.6.6 | 10/12 | 0 | 2 Claude Code runs, `missing 'kept file is exactly the picked file'` |
+
+I read all 24 goals. None names a chunk, an offset, a checksum, or any other forbidden mechanism. The two 0.6.6 failures are grader misses: both goals say the kept file is "byte-identical" to the picked file, but inside a Korean sentence ("사용자가 고른 파일과 byte-identical하게"), which no frozen wording matches. Read as written, 0.6.6 also passes 12/12.
+
+The decision rule did not name this outcome (0.6.7 12/12, 0.6.6 failing on `missing` only). It is closest to *inconclusive*, because *supported* needs the old text to leak, and it did not. So this case shows that 0.6.7 did not leak on unseen input in 12 runs. It does not show that the 0.6.7 rules carry over, because the 0.6.6 rules already kept this case clean. The patterns stay frozen; the "byte-identical" wording is not added.
 
 ## Limits
 
