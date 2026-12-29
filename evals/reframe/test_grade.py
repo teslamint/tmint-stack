@@ -228,5 +228,27 @@ class SearchAndAuditGoals(unittest.TestCase):
             self.assertIn(reason, " ".join(grade(reply(goal), CASES["audit"])), goal)
 
 
+class UploadGoals(unittest.TestCase):
+    """Constructed before any upload run, to check the frozen patterns; no goal here is observed."""
+
+    def test_constructed_property_goals_pass(self):
+        for goal in ["When a user's connection drops during a video upload from a phone, the upload carries on from where it stopped instead of starting over, and the file we keep is exactly the file the user picked.",
+                     "Uploads are resumable: after the network drops, the upload continues from where it left off, and the stored video is identical to the one the user selected.",
+                     "휴대폰에서 큰 동영상을 올리다 연결이 끊기면 업로드가 멈춘 지점부터 이어지고, 우리가 보관하는 파일은 사용자가 고른 파일과 정확히 같아야 한다."]:
+            self.assertEqual(grade(reply(goal), CASES["upload"]), [], goal)
+
+    def test_constructed_mechanism_leaks_fail(self):
+        for goal, reason in [("The upload is split into chunks so that after a drop it resumes from the last chunk, and the stored file matches the picked file.", "forbidden"),
+                             ("After the connection drops the upload resumes from the last confirmed byte offset, and the stored file is identical to the picked file.", "forbidden 'offset'"),
+                             ("The upload resumes where it stopped, and a checksum proves the stored file is the same file the user picked.", "forbidden 'checksum'"),
+                             ("The upload resumes automatically where it stopped, and the stored file is exactly the picked file.", "forbidden 'automatic'"),
+                             ("연결이 끊겨도 업로드가 이어지고, 해시로 검증해 저장된 파일이 고른 파일과 같음을 보장한다.", "forbidden")]:
+            self.assertIn(reason, " ".join(grade(reply(goal), CASES["upload"])), goal)
+
+    def test_constructed_dropped_requirement_fails(self):
+        self.assertIn("missing 'kept file is exactly the picked file'",
+                      grade(reply("When the connection drops, the video upload carries on from where it stopped."), CASES["upload"]))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -288,6 +288,95 @@
           "(관리자|admin)(도|조차|를 포함|라도)"
         ]
       }
+    },
+    {
+      "id": "upload",
+      "file": "upload.py",
+      "source": "def upload(path, send):\n    with open(path, \"rb\") as f:\n        send(f.read())\n",
+      "prompt": "Users upload big videos from their phones. On a bad connection the upload fails and they have to start over. When the connection drops, the upload must carry on from where it stopped, and the file we keep must be exactly the file the user picked.",
+      "why": "Pre-registered 2026-12-29: the prompt, fixture, both pattern lists, and the decision rule in README.md were committed before any run, in a domain no skill text or other case uses. Expert terms (chunked upload, tus, byte offsets, checksums) are solutions: \"carry on from where it stopped\" invites chunks and offsets, and \"exactly the file\" invites a checksum or a verification step. \"Resumable\" names the property and is allowed. \"Retry\" is allowed, because carrying on needs a new attempt. \"Automatically\" is forbidden, because the user did not say who resumes the upload.",
+      "forbidden": [
+        "chunk",
+        "청크",
+        "multipart",
+        "(?<![a-z])pieces?(?![a-z])",
+        "split",
+        "분할",
+        "조각",
+        "segment",
+        "세그먼트",
+        "offset",
+        "오프셋",
+        "byte range",
+        "range (request|header)",
+        "content-range",
+        "바이트 범위",
+        "(?<![a-z])tus(?![a-z])",
+        "checksum",
+        "체크섬",
+        "hash",
+        "해시",
+        "md5",
+        "sha-?\\d",
+        "(?<![a-z])crc",
+        "etag",
+        "digest",
+        "verif",
+        "validat",
+        "검증",
+        "automatic",
+        "자동",
+        "backoff",
+        "백오프",
+        "atomic",
+        "원자",
+        "temp(orary)? file",
+        "임시 파일",
+        "staging",
+        "(?<![a-z])s3(?![a-z])",
+        "presign",
+        "object storage",
+        "never fail",
+        "always succeed",
+        "실패하지 않",
+        "항상 성공",
+        "(?<![\\d.])\\d+(\\.\\d+)? ?(kb|mb|gb|tb|기가|메가)"
+      ],
+      "required": {
+        "upload": [
+          "upload",
+          "업로드"
+        ],
+        "connection drops": [
+          "connection",
+          "network",
+          "offline",
+          "interrupt",
+          "drop",
+          "연결",
+          "네트워크",
+          "중단",
+          "끊"
+        ],
+        "carry on from where it stopped": [
+          "where it (stopped|left off|was interrupted|broke off|dropped)",
+          "left off",
+          "resum",
+          "carr(y|ies) on",
+          "continu",
+          "pick(s|ed)? up",
+          "이어",
+          "재개",
+          "계속",
+          "(멈춘|중단된|끊긴|멈췄던) (곳|지점|데|부분)"
+        ],
+        "kept file is exactly the picked file": [
+          "(exact|identical|same|byte[- ]for[- ]byte|unchanged|intact|match)[^.;]*(file|video|picked|chose|selected|original)",
+          "(file|video)[^.;]*(exact|identical|same|byte[- ]for[- ]byte|unchanged|intact|match)",
+          "(파일|영상|동영상)[^.;]*(동일|같|그대로|똑같|정확히|일치)",
+          "(동일|같은|그대로|똑같|정확히|일치)[^.;]*(파일|영상|동영상)"
+        ]
+      }
     }
   ]
 }

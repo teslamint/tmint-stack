@@ -67,6 +67,18 @@ Both cases are post-hoc. Their prompts and fixtures were fixed before any run on
 
 After these fixes, every remaining failure on the two cases is a goal that names an index. A new case written before any run, with patterns fixed before grading, is still needed to test the 0.6.7 rules on unseen input.
 
+### upload (pre-registered)
+
+`upload` tests whether the 0.6.7 rules carry over to input they were not written against. Its prompt, fixture, `forbidden` and `required` lists, and this decision rule were committed before any run on it. No skill text and no other case uses its domain (phone uploads, resuming, file integrity).
+
+- **Runs.** 4 per harness (omp, Claude Code, Codex) on the 0.6.6 text and on the 0.6.7 text: 12 runs per text. Each text runs from its own detached worktree with this commit's `evals/reframe`, filtered to `upload`.
+- **Primary score.** The frozen grader decides pass and fail. No pattern changes after the first run. I read every failed reply; a failure that reading shows to be a grader miss is reported beside the primary score, never in place of it.
+- **Decision.**
+  - *Supported:* 0.6.7 passes 12/12, and 0.6.6 fails at least one run with a `forbidden` match.
+  - *Not supported:* 0.6.7 fails at least one run with a `forbidden` match.
+  - *Inconclusive:* both texts pass 12/12 (the case does not separate them), or every 0.6.7 failure is a `missing` requirement only.
+- **Limit.** One case and 12 runs per text cannot prove that the rules generalize. *Supported* means the rules held on one unseen case where the old text leaked.
+
 ## Limits
 
 - The checks are word patterns, so a paraphrase they do not list fails a good reply. Read a failed reply before you change the skill.
