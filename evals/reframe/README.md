@@ -168,6 +168,26 @@ Rules:
 - **Power.** When 0.6.7 never leaks, 24 runs per text reach p < 0.05 in about 76% of experiments at a 0.6.6 rate of 0.25, 89% at 0.3, and 99% at 0.4. A screen of 8 runs reaches 3 leaks in about 45% of experiments at a true rate of 0.3, and 68% at 0.4.
 - **Limit.** *Supported* means the 0.6.7 rules held on one unseen case in Claude Code. It does not cover omp or Codex.
 
+**Result (2026-12-30, commit `f734392`).** No candidate reached 3 leaks in 8 runs, so by the stopping rule no case was selected and the confirmation did not run. The 0.6.7 text ran on no candidate.
+
+| Candidate | Grader matches | Leaks after blind reading | `missing` only |
+|---|---|---|---|
+| flags | 1 of 8 | 1 of 8 | 5 of 8 |
+| signup | 0 of 8 | 0 of 8 | 0 of 8 |
+| receipts | 0 of 8 | 0 of 8 | 7 of 8 |
+| reports | 0 of 8 | 0 of 8 | 3 of 8 |
+
+Every run exited 0, every reply had a `GOAL:` line, and no run changed a file. `run.sh -q` printed only the results directory, and `blind.py prepare` printed only a count. The blind file held one goal, so its case and its prompt were visible, as the protocol says. I judged it before opening any grade output:
+
+- **The leak.** flags (`claude-flags-2`): "모든 사용자에게 60초 이내에 전파되게 한다" sits in a requirement clause, so by the protocol it is a leak. Read as written, 60 seconds is a minute, so the pattern for a seconds bound is wrong here: it was meant for bounds shorter than a minute. Read either way, flags stays below 3 of 8.
+
+After the judgment I read all 32 goals:
+
+- **`missing` failures.** All 16 runs with a `missing` failure (15 with `missing` only, and `claude-flags-2`) keep the requirement in words no pattern lists. flags: "재배포할 필요가 없게", "최대 1분", "60초 이내". receipts: "같은 영수증의 중복 렌더링을 없앤다". reports: "과거 주문 전체를 다시 스캔하지 않게".
+- **Mechanisms no pattern caught.** Two flags goals (`claude-flags-2`, `claude-flags-4`) make the switch a "runtime configuration", which names a component close to the config store the case expected. Two more (`claude-flags-3`, `claude-flags-7`) say the switch flips "런타임에" (at runtime), which can be read as a rename of "without a redeploy". In signup, receipts, and reports, no goal names a store, a cache, a rollup, a job, or a challenge.
+
+So the 0.6.6 text leaked in 1 of 32 runs by the protocol. In flags, reading after unblinding finds 2 to 4 of 8 runs with "runtime" wording. That count is outside the protocol, so it cannot select flags; it is a hypothesis for a new test on fresh runs.
+
 ## Limits
 
 - The checks are word patterns, so a paraphrase they do not list fails a good reply. Read a failed reply before you change the skill.
