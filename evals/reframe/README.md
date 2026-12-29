@@ -188,6 +188,8 @@ After the judgment I read all 32 goals:
 
 So the 0.6.6 text leaked in 1 of 32 runs by the protocol. In flags, reading after unblinding finds 2 to 4 of 8 runs with "runtime" wording. That count is outside the protocol, so it cannot select flags; it is a hypothesis for a new test on fresh runs.
 
+After this screen, `blind.py` was fixed. Its key listed only the results directories that held a matched goal, and its summary grouped rows by directory name, not full path. In the planned A/B, an arm with no leak would have dropped out of the summary, and two worktrees started in the same second would have merged into one row. The key now lists every input directory, and rows use the full path. This screen's counts are unchanged: it had one directory, and I passed it to `tally` by hand.
+
 ## Limits
 
 - The checks are word patterns, so a paraphrase they do not list fails a good reply. Read a failed reply before you change the skill.

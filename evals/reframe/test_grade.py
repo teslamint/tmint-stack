@@ -416,8 +416,10 @@ class BlindReading(unittest.TestCase):
             text = b.read_text()
             for hidden in ("claude", "old", "new", tmp):
                 self.assertNotIn(hidden, text)
-            self.assertEqual(sorted(name for _, name in json.loads(k.read_text()).values()),
+            saved = json.loads(k.read_text())
+            self.assertEqual(sorted(name for _, name in saved["items"].values()),
                              ["claude-receipts-1", "claude-receipts-1"])
+            self.assertEqual(saved["dirs"], [str(old), str(new)])
 
     def test_problem_clause_is_removed_before_the_leak_check(self):
         case = CASES["photos"]
@@ -441,10 +443,27 @@ class BlindReading(unittest.TestCase):
             j.write_text(json.dumps({"1": []}))
             leaked, dirs = blind.tally(k, j, out=lambda *_: None)
             rows = blind.summarize(dirs, leaked, out=lambda *_: None)
-            self.assertEqual(rows[("run", "claude", "receipts")], [2, 1, 1, 1])
+            self.assertEqual(rows[(str(d), "claude", "receipts")], [2, 1, 1, 1])
             j.write_text(json.dumps({}))
             with self.assertRaises(ValueError):
                 blind.tally(k, j, out=lambda *_: None)
+
+    def test_arm_with_no_match_and_same_basename_is_kept(self):
+        # Two worktrees started in the same second give results dirs with the same name.
+        with tempfile.TemporaryDirectory() as tmp:
+            old, new = Path(tmp, "old", "20261230-001500"), Path(tmp, "new", "20261230-001500")
+            old.mkdir(parents=True); new.mkdir(parents=True)
+            self._run(old, "claude-receipts-1", "Rendered receipts are cached, and a corrected order shows on its receipt.")
+            self._run(new, "claude-receipts-1", "The same receipt is not rendered again, and a corrected order shows on its receipt.")
+            for d in (old, new):
+                d.joinpath("expected").write_text("claude-receipts-1\n")
+            k, j = Path(tmp, "key.json"), Path(tmp, "judged.json")
+            self.assertEqual(blind.prepare(Path(tmp, "blind.txt"), k, [old, new]), 1)
+            j.write_text(json.dumps({"1": []}))
+            leaked, dirs = blind.tally(k, j, out=lambda *_: None)
+            rows = blind.summarize(dirs, leaked, out=lambda *_: None)
+            self.assertEqual(rows[(str(old), "claude", "receipts")], [1, 0, 1, 1])
+            self.assertEqual(rows[(str(new), "claude", "receipts")], [1, 0, 0, 0])
 
 
 if __name__ == "__main__":
