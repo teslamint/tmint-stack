@@ -48,3 +48,5 @@ jobs:
         run: python3 evals/reframe/test_grade.py
       - name: reframe eval runner parses
         run: bash -n evals/reframe/run.sh
+      - name: reframe blind reader parses
+        run: python3 -m py_compile evals/reframe/blind.py

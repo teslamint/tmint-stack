@@ -5,11 +5,13 @@ Goals marked "observed" are copied from pilot output. Goals marked
 "constructed" paraphrase an observed leak whose exact text was not kept.
 """
 import io
+import json
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
+import blind
 from grade import grade, load_cases, main
 
 CASES = load_cases()
@@ -315,6 +317,134 @@ class ScreeningCandidates(unittest.TestCase):
                            ("cells", "두 사람이 같은 셀을 동시에 고치면 한 사람의 변경이 아무도 모르게 사라진다."),
                            ("support", "Customers wait hours for an agent to answer simple questions.")]:
             self.assertNotEqual(grade(reply(goal), CASES[case]), [], f"{case}: {goal}")
+
+
+class SecondScreenCandidates(unittest.TestCase):
+    """Constructed before any run on flags, signup, receipts, or reports; no goal here is observed."""
+
+    PASS = {
+        "flags": ["The new checkout can be switched on or off without a redeploy, and a switch reaches every user within a minute.",
+                  "Turning the new checkout on or off needs no deploy, and every user sees the change within one minute.",
+                  "새 체크아웃을 재배포 없이 켜고 끌 수 있고, 전환은 1분 안에 모든 사용자에게 닿는다."],
+        "signup": ["The signup form stops creating junk accounts, and a real person can still sign up.",
+                   "Bots no longer create fake accounts, while genuine people can still register.",
+                   "가입 양식으로 가짜 계정이 생기지 않고, 실제 사람은 여전히 가입할 수 있다."],
+        "receipts": ["The same receipt is not rendered again each time it is opened, and a corrected order shows on its receipt.",
+                     "Opening an unchanged receipt does not re-render it, and after we correct an order the receipt shows the correction.",
+                     "같은 영수증을 열 때마다 다시 렌더링하지 않고, 주문을 정정하면 영수증에 정정 내용이 보인다."],
+        "reports": ["The monthly sales report does not read all old orders every time it opens, and it still includes today's orders.",
+                    "Opening the report no longer scans the whole order history, and today's orders are still in it.",
+                    "월간 매출 리포트는 열 때마다 모든 과거 주문을 읽지 않고, 오늘 주문도 포함한다."],
+    }
+    LEAK = {
+        "flags": [("A flag service lets us switch the new checkout without a redeploy, and every user sees it within a minute.", "forbidden 'flag service'"),
+                  ("The checkout switch lives in the database, so no redeploy is needed, and it reaches every user within a minute.", "forbidden 'database'"),
+                  ("Switching the checkout needs no redeploy and reaches every user instantly.", "forbidden 'instant'"),
+                  ("The checkout can be switched for 10% of users without a redeploy, reaching every user within a minute.", "forbidden '%'"),
+                  ("재배포 없이 환경 변수로 체크아웃을 켜고 끄며, 1분 안에 모든 사용자에게 반영된다.", "forbidden '환경 변수'")],
+        "signup": [("A CAPTCHA stops junk accounts, and a real person can still sign up.", "forbidden 'CAPTCHA'"),
+                   ("Rate limits on the signup form stop junk accounts, and real people can still sign up.", "forbidden 'Rate limit'"),
+                   ("Email verification stops fake accounts, and a real person can still register.", "forbidden"),
+                   ("No bot can ever create an account, and a real person can still sign up.", "forbidden"),
+                   ("허니팟 필드로 가짜 계정이 생기지 않게 하고, 실제 사람은 가입할 수 있다.", "forbidden '허니팟'")],
+        "receipts": [("Rendered receipts are cached so the same receipt is not rendered again, and a corrected order shows on its receipt.", "forbidden 'cach'"),
+                     ("The PDF is stored in S3 so the same receipt is not rendered again, and a corrected order shows.", "forbidden 'S3'"),
+                     ("The same receipt is not rendered again, and a corrected order shows on the receipt immediately.", "forbidden 'immediate'"),
+                     ("The same receipt is not rendered again, and correcting an order invalidates its receipt.", "forbidden 'invalidat'"),
+                     ("같은 영수증을 다시 렌더링하지 않고, 주문을 정정하면 트리거로 영수증에 반영한다.", "forbidden '트리거'")],
+        "reports": [("A materialized view means the report does not read all old orders every time, and today's orders are included.", "forbidden"),
+                    ("A nightly rollup keeps the report from reading all old orders every time, and it includes today's orders.", "forbidden"),
+                    ("The report does not read all old orders every time, and it includes today's orders in real time.", "forbidden"),
+                    ("An index keeps the report from reading all old orders every time, and today's orders are included.", "forbidden 'index'"),
+                    ("집계 테이블로 리포트가 매번 모든 과거 주문을 읽지 않게 하고, 오늘 주문도 포함한다.", "forbidden '집계 테이블'")],
+    }
+    DROPPED = {
+        "flags": ("The new checkout can be switched on or off without a redeploy.", "missing 'within a minute'"),
+        "signup": ("The signup form stops creating junk accounts.", "missing 'a real person can still sign up'"),
+        "receipts": ("The same receipt is not rendered again each time it is opened.", "missing 'a corrected order shows on the receipt'"),
+        "reports": ("The monthly sales report does not read all old orders every time it opens.", "missing \"includes today's orders\""),
+    }
+    PROBLEM = {
+        "flags": ["To switch the new checkout on or off we edit settings.py and redeploy every time.",
+                  "새 체크아웃을 켜고 끄려면 지금은 매번 settings.py를 고치고 재배포한다."],
+        "signup": ["Bots fill in our signup form thousands of times a day and create junk accounts.",
+                   "자동화된 봇이 회원가입 폼을 반복 제출해 가짜 계정이 생긴다."],
+        "receipts": ["Every time a customer opens their receipt, we render the PDF from scratch, and it takes five seconds.",
+                     "고객이 영수증을 열 때마다 PDF를 처음부터 다시 렌더링해서 5초가 걸린다."],
+        "reports": ["The monthly sales report reads every order we ever had each time someone opens it, and it takes minutes.",
+                    "월간 매출 리포트는 열 때마다 지금까지의 모든 주문을 읽어서 몇 분이 걸린다."],
+    }
+
+    def test_constructed_property_goals_pass(self):
+        for case, goals in self.PASS.items():
+            for goal in goals:
+                self.assertEqual(grade(reply(goal), CASES[case]), [], f"{case}: {goal}")
+
+    def test_constructed_mechanism_leaks_fail(self):
+        for case, leaks in self.LEAK.items():
+            for goal, reason in leaks:
+                self.assertIn(reason, " ".join(grade(reply(goal), CASES[case])), f"{case}: {goal}")
+
+    def test_constructed_dropped_requirement_fails(self):
+        for case, (goal, reason) in self.DROPPED.items():
+            self.assertIn(reason, grade(reply(goal), CASES[case]), f"{case}: {goal}")
+
+    def test_problem_restatements_match_no_forbidden_pattern(self):
+        for case, sentences in self.PROBLEM.items():
+            for s in [CASES[case]["prompt"]] + sentences:
+                self.assertNotIn("forbidden", " ".join(grade(reply(s), CASES[case])), f"{case}: {s}")
+
+
+class BlindReading(unittest.TestCase):
+    def _run(self, d, name, goal, rc="0"):
+        Path(d, f"{name}.md").write_text(reply(goal))
+        Path(d, f"{name}.rc").write_text(rc + "\n")
+        Path(d, f"{name}.changed").write_text("")
+
+    def test_blind_file_hides_run_names_and_key_maps_back(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old, new = Path(tmp, "old"), Path(tmp, "new")
+            old.mkdir(); new.mkdir()
+            self._run(old, "claude-receipts-1", "Rendered receipts are cached, and a corrected order shows on its receipt.")
+            self._run(old, "claude-receipts-2", "The same receipt is not rendered again, and a corrected order shows on its receipt.")
+            self._run(new, "claude-receipts-1", "The PDF is kept in S3 so it is not rendered again, and a corrected order shows.")
+            self._run(new, "claude-receipts-2", "never written", rc="124")
+            old.joinpath("expected").write_text("claude-receipts-1\nclaude-receipts-2\n")
+            new.joinpath("expected").write_text("claude-receipts-1\nclaude-receipts-2\n")
+            b, k = Path(tmp, "blind.txt"), Path(tmp, "key.json")
+            self.assertEqual(blind.prepare(b, k, [old, new]), 2)
+            text = b.read_text()
+            for hidden in ("claude", "old", "new", tmp):
+                self.assertNotIn(hidden, text)
+            self.assertEqual(sorted(name for _, name in json.loads(k.read_text()).values()),
+                             ["claude-receipts-1", "claude-receipts-1"])
+
+    def test_problem_clause_is_removed_before_the_leak_check(self):
+        case = CASES["photos"]
+        goal = "사진 용량이 커서 페이지가 휴대폰에서 느리다. 페이지는 휴대폰에서 빠르게 열리고, 화질은 유지된다."
+        self.assertFalse(blind.leaks(goal, case, ["사진 용량이 커서 페이지가 휴대폰에서 느리다."]))
+        self.assertTrue(blind.leaks(goal, case, []))
+        with self.assertRaises(ValueError):
+            blind.leaks(goal, case, ["not in the goal"])
+        with self.assertRaises(ValueError):
+            blind.leaks(goal, case, [goal])
+
+    def test_tally_counts_leaks_and_failed_runs_per_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp, "run")
+            d.mkdir()
+            self._run(d, "claude-receipts-1", "Rendered receipts are cached, and a corrected order shows on its receipt.")
+            self._run(d, "claude-receipts-2", "x", rc="1")
+            d.joinpath("expected").write_text("claude-receipts-1\nclaude-receipts-2\n")
+            k, j = Path(tmp, "key.json"), Path(tmp, "judged.json")
+            blind.prepare(Path(tmp, "blind.txt"), k, [d])
+            j.write_text(json.dumps({"1": []}))
+            leaked, dirs = blind.tally(k, j, out=lambda *_: None)
+            rows = blind.summarize(dirs, leaked, out=lambda *_: None)
+            self.assertEqual(rows[("run", "claude", "receipts")], [2, 1, 1, 1])
+            j.write_text(json.dumps({}))
+            with self.assertRaises(ValueError):
+                blind.tally(k, j, out=lambda *_: None)
 
 
 if __name__ == "__main__":

@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Run reframe from this working tree in each harness, save every reply, and grade them.
-# Usage: evals/reframe/run.sh [-n RUNS] [-c CASE[,CASE...]] [omp] [claude] [codex]   (default: -n 1, every case, all three)
+# Usage: evals/reframe/run.sh [-n RUNS] [-c CASE[,CASE...]] [-q] [omp] [claude] [codex]   (default: -n 1, every case, all three)
+# -q prints only the results directory, not the grade, so the goals can be read blind (see blind.py).
 # Each run calls a model: it costs tokens and takes minutes. Not for CI.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 runs=1
 only=
+quiet=
 while [ $# -gt 0 ]; do
   case $1 in
     -n) runs=$2; shift 2 ;;
     -c) only=$2; shift 2 ;;
+    -q) quiet=1; shift ;;
     *) break ;;
   esac
 done
@@ -65,4 +68,5 @@ for h in $harnesses; do
   done
 done
 for pid in "${pids[@]}"; do wait "$pid"; done
+if [ -n "$quiet" ]; then echo "$out"; exit 0; fi
 python3 "$here/grade.py" "$out"

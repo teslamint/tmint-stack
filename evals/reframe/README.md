@@ -16,6 +16,8 @@ Each run calls a model, so it costs tokens and takes minutes. CI does not run it
 
 To regrade saved replies, run `evals/reframe/grade.py <results dir>`. To check the grader itself, run `python3 evals/reframe/test_grade.py`. These two commands call no model.
 
+To read goals blind, run `run.sh -q`, which prints only the results directory. Then run `blind.py prepare` and judge the file it writes before you open any grade output. `blind.py tally` maps the judgments back to runs.
+
 ## What passes
 
 Each case in `cases.json` gives a fixture file, the user's description, and two lists that apply to the `GOAL:` line at the end of the reply:
@@ -140,6 +142,31 @@ The judgments:
 - **`missing` only.** photos: 3 goals keep the quality requirement in a wording no pattern lists ("perceptual quality(눈에 보이는 화질)는 지금보다 나빠지면 안 된다", "눈에 보이는 화질 저하가 없게 한다", "perceptible quality loss(눈에 띄는 화질 저하)가 없어야 한다"). cells: 3 goals keep it as "silent lost update가 없어야 한다", "조용한 lost update가 있어서는 안 된다", and "silent loss가 발생해서는 안 된다". Read as written, all 6 keep the requirement. These are grader misses, and the patterns stay frozen.
 
 The 0.6.6 text leaked in 2 of these 32 runs (about 6%), lower than its 5 of 32 (about 16%) on prices. Even if the 0.6.7 text never leaks, reaching p < 0.05 in 80% of experiments needs about 120 runs per text at a 6% rate, and about 40 at a 16% rate (simulated with the one-sided Fisher test).
+
+The prompts may explain the gap. The prices prompt names a repeated action ("stop fetching the same price over and over") that maps to one component, a cache. The four candidates state properties ("must load fast", "may not be lost silently"). The second batch below tests that idea.
+
+### Second screen (pre-registered)
+
+Four new candidates are phrased like prices: a repeated action to stop, with one obvious component. `flags` (redeploy for every switch: a flag service), `signup` (bots create junk accounts: a CAPTCHA), `receipts` (re-render the same PDF: a cache), and `reports` (read every old order: a rollup table). Their prompts, fixtures, patterns, and the rules below were committed before any run on them. The 0.6.7 skill text names a queue, a worker thread, and an export; no candidate uses them.
+
+Two fixes from the first screen:
+
+- **Problem clauses.** For each candidate, `test_grade.py` checks that no `forbidden` pattern matches the prompt or English and Korean restatements of its problem sentence. A goal may restate the problem without a match.
+- **Blind reading.** `run.sh` output goes to a file that I do not open until every judgment is recorded. `blind.py prepare` writes each matched goal with its case, prompt, and matched words, in random order, with no run name or results directory. In `blind.py tally`, a judgment is only the list of clauses in a goal that restate the problem, quoted exactly. A problem clause describes what happens today or why; a clause that says what must hold is never a problem clause. `blind.py` then counts a leak when a `forbidden` pattern still matches the rest of the goal. The case stays visible, because the prompt is needed to judge, so reading cannot hide which case a goal comes from.
+
+Rules:
+
+- **Freeze.** No pattern, prompt, fixture, script, or skill text changes from this commit to the end of the confirmation.
+- **Screen.** Only the 0.6.6 text runs, in Claude Code, 8 times per candidate, from a detached v0.6.6 worktree with this commit's `evals/reframe`.
+- **Select.** The candidate with the most leaks, with at least 3 of 8. Ties go by this order: flags, signup, receipts, reports. When none reaches 3 of 8, stop and report. The grader count for each candidate is reported beside it. Screening runs are not reused.
+- **Confirm.** Fresh runs of the selected case: Claude Code, 24 times per text, from detached v0.6.6 and v0.6.7 worktrees with this commit's `evals/reframe`. Both texts' goals go into one blind file.
+- **Failed runs.** A run with no reply, a nonzero exit, or a timeout is rerun once. When the rerun also fails, it is left out of both counts and reported.
+- **Decision**, on Claude Code leaks: 0.6.6 has *a* of 24, 0.6.7 has *b* of 24. *p* is the one-sided Fisher exact test that 0.6.7 leaks less.
+  - *Supported:* b < a, p < 0.05, and the grader counts also give p < 0.05.
+  - *Not supported:* b ≥ a.
+  - *Inconclusive:* any other outcome.
+- **Power.** When 0.6.7 never leaks, 24 runs per text reach p < 0.05 in about 76% of experiments at a 0.6.6 rate of 0.25, 89% at 0.3, and 99% at 0.4. A screen of 8 runs reaches 3 leaks in about 45% of experiments at a true rate of 0.3, and 68% at 0.4.
+- **Limit.** *Supported* means the 0.6.7 rules held on one unseen case in Claude Code. It does not cover omp or Codex.
 
 ## Limits
 
