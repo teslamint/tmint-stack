@@ -119,20 +119,27 @@ Reading is blind. Before I read, a script copies every matched goal into one fil
 
 **Screen result (2026-12-29, commit `923ecd1`).** No candidate reached 3 leaks in 8 runs, so by the stopping rule no case was selected and the confirmation did not run. The 0.6.7 text ran on no candidate.
 
-| Candidate | Grader matches | Leaks after blind reading | `missing` only |
+| Candidate | Grader matches | Leaks after reading (not blind) | `missing` only |
 |---|---|---|---|
 | photos | 3 of 8 | 1 of 8 | 3 of 8 |
 | cells | 0 of 8 | 0 of 8 | 3 of 8 |
 | alerts | 2 of 8 | 0 of 8 | 0 of 8 |
 | support | 1 of 8 | 1 of 8 | 0 of 8 |
 
-Every run exited 0, every reply had a `GOAL:` line, and no run changed a file. I judged the six matched goals blind, in shuffled order:
+Every run exited 0, every reply had a `GOAL:` line, and no run changed a file. I judged the six matched goals in shuffled order, but the reading was not blind:
+
+- The run log printed each failing run's name with its matched words before I read, and the shuffled file showed each goal's case. So while judging I knew which counts would reach the 3-of-8 bar.
+- I printed `claude-photos-3` by name, with its full goal, while reading the `missing` failures and before I recorded the judgments.
+- The selection turned on two judgments: the two photos goals that use "용량" only. Counted as leaks, photos would have 3 of 8 and would have been selected. No other judgment could change the outcome: without those two, photos has at most 1 of 8 (`claude-photos-3`), alerts had only 2 matches, and support had 1.
+- The "용량" pattern was my error. I added it to `forbidden` without testing a Korean restatement of the prompt's problem clause ("the photos are huge").
+
+The judgments:
 
 - **Leaks.** photos: "visually lossless" is a compression term and promises no visible difference, stronger than "must not look worse". support: "customers must have self-service" makes a category of solution a requirement.
 - **Grader matches that are not leaks.** Four goals use a forbidden word only to rename the problem the user described: "opt-out" for "turn them all off" (alerts, 2 goals) and "용량" (file size) for "the photos are huge" (photos, 2 goals). The patterns do not tell a problem clause from a requirement clause.
-- **`missing` only.** photos: 3 goals keep the quality requirement in a wording no pattern lists ("화질은 지금보다 나빠지면 안 된다", "눈에 보이는 화질 저하가 없게 한다", "perceptible quality loss가 없어야 한다"). cells: 3 goals keep it as "silent lost update가 없어야 한다", "조용한 lost update가 있어서는 안 된다", and "silent loss가 발생해서는 안 된다". Read as written, all 6 keep the requirement. These are grader misses, and the patterns stay frozen.
+- **`missing` only.** photos: 3 goals keep the quality requirement in a wording no pattern lists ("perceptual quality(눈에 보이는 화질)는 지금보다 나빠지면 안 된다", "눈에 보이는 화질 저하가 없게 한다", "perceptible quality loss(눈에 띄는 화질 저하)가 없어야 한다"). cells: 3 goals keep it as "silent lost update가 없어야 한다", "조용한 lost update가 있어서는 안 된다", and "silent loss가 발생해서는 안 된다". Read as written, all 6 keep the requirement. These are grader misses, and the patterns stay frozen.
 
-The 0.6.6 text rarely leaks in Claude Code: in 2 of these 32 runs (about 6%), close to the 5 of 32 seen on prices. Even if the 0.6.7 text never leaks, telling the texts apart at that rate needs about 120 runs per text to reach p < 0.05 in 80% of experiments (simulated with the one-sided Fisher test). That is a cost decision, not a step of this protocol, so it is not run here.
+The 0.6.6 text leaked in 2 of these 32 runs (about 6%), lower than its 5 of 32 (about 16%) on prices. Even if the 0.6.7 text never leaks, reaching p < 0.05 in 80% of experiments needs about 120 runs per text at a 6% rate, and about 40 at a 16% rate (simulated with the one-sided Fisher test).
 
 ## Limits
 
