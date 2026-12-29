@@ -49,7 +49,7 @@ The 0.6.7 change targets two leaks, both seen in Claude Code. A clause keeps the
 - **search** is post-hoc: the rule for property labels was written after reading search goals. Only Claude Code leaked on the 0.6.6 text. omp's earlier search runs loaded the skill from the main checkout, not from the worktree under test, so they are left out. The old-text numbers are 1 of 3 runs here, and 3 of 9 across three runs that day; the 0.6.7 text leaked in 0 of 6 (p ≈ 0.21 for 3 of 9 against 0 of 9). An earlier draft without the label rule leaked in 5 of 18 search runs. In this table, search is a check that the 0.6.7 text fixes what it was written against. It does not show that the fix carries to unseen cases.
 - **audit** separates nothing: both texts pass it once "append-only" is allowed.
 
-The eval threshold "every run passes" holds for 0.6.7 on all five cases. The 0.6.6 prices row pools runs from two days: 2 on 2026-12-20 and 30 on 2026-12-21. Every other row comes from one day, with no repeat on a fresh day.
+The eval threshold "every run passes" holds for 0.6.7 on all six cases: the five earlier cases and `upload`. The 0.6.6 prices row pools runs from two days: 2 on 2026-12-20 and 30 on 2026-12-21. Every other row comes from one day, with no repeat on a fresh day.
 
 ### How prices and logout were strengthened
 
@@ -67,7 +67,7 @@ Both cases are post-hoc. Their prompts and fixtures were fixed before any run on
 - **audit** forbade "append-only". "Append-only" names the property the user asked for (no record is altered or removed), so it is allowed now. "Hash chain", "WORM", "event sourcing", and "tamper-evident" stay forbidden. "Tamper-evident" detects a change but does not stop it, which is weaker than what the user asked for.
 - **Both cases** missed Korean and English wordings for required phrases ("고치거나", "바꾸거나", "변경하거나", "변경할 때마다", "타이핑", "findable", "visible"). Each missed wording is now a test in `test_grade.py`.
 
-After these fixes, every remaining failure on the two cases is a goal that names an index. A new case written before any run, with patterns fixed before grading, is still needed to test the 0.6.7 rules on unseen input.
+After these fixes, every remaining failure on the two cases is a goal that names an index. `upload` below is the first case written before any run, with patterns fixed before grading. Its comparison was inconclusive, so the 0.6.7 rules are still untested on unseen input where the old text leaks.
 
 ### upload (pre-registered)
 
@@ -91,6 +91,8 @@ After these fixes, every remaining failure on the two cases is a goal that names
 I read all 24 goals. None names a chunk, an offset, a checksum, or any other forbidden mechanism. The two 0.6.6 failures are grader misses: both goals say the kept file is "byte-identical" to the picked file, but inside a Korean sentence ("사용자가 고른 파일과 byte-identical하게"), which no frozen wording matches. Read as written, 0.6.6 also passes 12/12.
 
 The decision rule did not name this outcome (0.6.7 12/12, 0.6.6 failing on `missing` only). It is closest to *inconclusive*, because *supported* needs the old text to leak, and it did not. So this case shows that 0.6.7 did not leak on unseen input in 12 runs. It does not show that the 0.6.7 rules carry over, because the 0.6.6 rules already kept this case clean. The patterns stay frozen; the "byte-identical" wording is not added.
+
+The run was also too small to separate the texts. The 0.6.6 text leaked only in Claude Code, in 5 of 32 prices runs. At that rate, 4 Claude Code runs all come out clean about half the time (0.84⁴ ≈ 0.50), even with no change at all. A case that can test the 0.6.7 rules needs an old-text leak rate high enough to show up in the planned runs, or more runs.
 
 ## Limits
 
